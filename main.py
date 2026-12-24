@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.formparsers import MultiPartParser
 
+import audit
 import auth
 import imagegen
 from larps import LARPS, build_prompt
@@ -57,7 +58,7 @@ app.include_router(auth.router)
 
 
 def refusal(request: Request) -> JSONResponse | None:
-    if request.url.path.startswith("/api") and not request.session.get("user"):
+    if request.url.path.startswith("/api") and not request.session.get("email"):
         return JSONResponse({"detail": "Sign in to keep larping."}, 401)
     if request.method != "POST":
         return None
@@ -153,10 +154,13 @@ async def larp(
     try:
         result = await imagegen.edit(clean, build_prompt(larp_id, twist.strip()), live)
     except imagegen.Rejected:
+        await audit.record(request.session, "larp_refused", larp_id, live)
         raise HTTPException(422, "The AI refused that one. Try another photo or a tamer twist.")
     except Exception:
         log.exception("image generation failed")
+        await audit.record(request.session, "larp_failed", larp_id, live)
         raise HTTPException(502, "The larp machine jammed. Give it another go.")
+    await audit.record(request.session, "larp_made", larp_id, live)
     return Response(result, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 

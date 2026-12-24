@@ -15,7 +15,7 @@ import main
 def client(user="user-1", secret="test"):
     c = TestClient(main.app)
     if user:
-        session = base64.b64encode(json.dumps({"user": user}).encode())
+        session = base64.b64encode(json.dumps({"user": user, "name": "Test", "email": f"{user}@example.com"}).encode())
         c.cookies.set("session", itsdangerous.TimestampSigner(secret).sign(session).decode())
     return c
 

@@ -7,6 +7,8 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
 from joserfc.errors import JoseError
 
+import audit
+
 
 def required(name: str) -> str:
     value = os.getenv(name)
@@ -15,6 +17,7 @@ def required(name: str) -> str:
     return value
 
 
+required("DATABASE_URL")
 BASE_URL = required("BASE_URL").rstrip("/")
 SESSION = {
     "secret_key": required("SESSION_SECRET"),
@@ -29,7 +32,7 @@ oauth.register(
     client_id=required("GOOGLE_CLIENT_ID"),
     client_secret=required("GOOGLE_CLIENT_SECRET"),
     server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
-    client_kwargs={"scope": "openid", "code_challenge_method": "S256"},
+    client_kwargs={"scope": "openid email profile", "code_challenge_method": "S256"},
 )
 
 router = APIRouter(prefix="/auth")
@@ -44,16 +47,20 @@ async def login(request: Request):
 async def callback(request: Request):
     try:
         token = await oauth.google.authorize_access_token(request)
-        user = token["userinfo"]["sub"]
+        claims = token["userinfo"]
+        user = {"user": claims["sub"], "email": claims["email"], "name": claims.get("name", "")}
     except (OAuthError, JoseError, httpx.HTTPError, KeyError, ValueError):
         request.session.clear()
         return RedirectResponse("/?signin=failed", 303)
     request.session.clear()
-    request.session["user"] = user
+    request.session.update(user)
+    await audit.record(user, "sign_in")
     return RedirectResponse("/?signin=ok", 303)
 
 
 @router.post("/logout", status_code=204)
-def logout(request: Request) -> Response:
+async def logout(request: Request) -> Response:
+    if request.session.get("email"):
+        await audit.record(request.session, "sign_out")
     request.session.clear()
     return Response(status_code=204)

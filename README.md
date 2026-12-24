@@ -18,6 +18,7 @@ https domain, so use the deployed site to test on a phone.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | required | From Google Cloud, see below |
 | `SESSION_SECRET` | required | Signs the login cookie: `openssl rand -hex 32` |
 | `BASE_URL` | required | `http://localhost:8000` locally, the public URL when deployed |
+| `DATABASE_URL` | required | Pooled Neon URL for the `larpcam_app` role, with `sslmode=verify-full` |
 | `LARP_MODE` | `debug` | `debug` shows a Paper/Live switch. **Set `live` when you launch**: hides it, every larp is real |
 | `IMAGE_PROVIDER` | `openai` | A key in `PROVIDERS` |
 | `IMAGE_MODEL` | `gpt-image-2.6-flare` | `gpt-image-2.6-sunburst` for more detail |
@@ -36,7 +37,14 @@ Create an OAuth client (type: Web application) in Google Cloud with these redire
 
 Every route under `/api` returns 401 without a valid session, including any added later. The backend checks
 the signature, issuer, audience, expiry and nonce of Google's token, then sets a signed 7-day cookie holding
-only the Google user ID. Only the `openid` scope is requested, so Google never sends a name or email.
+the Google user ID, name and email.
+
+## Audit log
+
+Sign-ins, sign-outs and larps (made, refused, failed) go to the `audit` table in Neon, never photos or twists.
+Rows older than 90 days are deleted at the next sign-in. If the database is down the app keeps working, the event
+is lost, and `audit write failed` appears in the Vercel logs. To set up, create the `larpcam_app` role, then run
+`schema.sql` as the owner. That role can add rows but can't read names or emails.
 
 ## Changing things
 

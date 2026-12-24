@@ -1,3 +1,4 @@
+import asyncio
 import time
 from urllib.parse import parse_qs, urlparse
 
@@ -6,6 +7,7 @@ from fastapi.testclient import TestClient
 from joserfc import jwt
 from joserfc.jwk import RSAKey
 
+import audit
 import auth
 import main
 from test_main import client, photo
@@ -32,7 +34,7 @@ def sign_in(monkeypatch):
         query = parse_qs(urlparse(browser.get("/auth/login").headers["location"]).query)
         now = int(time.time())
         claims = {
-            "iss": METADATA["issuer"], "aud": "larpcam", "sub": "42", "iat": now, "exp": now + 600,
+            "iss": METADATA["issuer"], "aud": "larpcam", "sub": "42", "email": "a@example.com", "name": "A", "iat": now, "exp": now + 600,
             "nonce": query["nonce"][0], **claims,
         }
 
@@ -47,13 +49,14 @@ def sign_in(monkeypatch):
     return run
 
 
-def test_valid_google_token_signs_in(sign_in):
+def test_valid_google_token_signs_in(sign_in, events):
     browser, location, query = sign_in()
     assert location == "/?signin=ok"
-    assert query["scope"] == ["openid"] and query["code_challenge_method"] == ["S256"]
+    assert query["scope"] == ["openid email profile"] and query["code_challenge_method"] == ["S256"]
     assert query["redirect_uri"] == ["http://testserver/auth/callback"]
     assert browser.get("/api/config").status_code == 200
     browser.post("/auth/logout")
+    assert events == [("a@example.com", "sign_in", None, None), ("a@example.com", "sign_out", None, None)]
     assert browser.get("/api/config").status_code == 401
 
 
@@ -87,7 +90,7 @@ def test_session_expires(monkeypatch):
     assert signed_in.get("/api/config").status_code == 401
 
 
-def test_daily_limit_is_per_user(monkeypatch):
+def test_daily_limit_is_per_user(monkeypatch, events):
     main.usage.clear()
     monkeypatch.setattr(main, "PER_USER_DAILY", 1)
 
@@ -99,3 +102,13 @@ def test_daily_limit_is_per_user(monkeypatch):
         "/api/larp", files={"photo": photo()}, data={"larp_id": "speaker", "consent": "true", "live": "true"}
     ).status_code
     assert [larp("a"), larp("a"), larp("b")] == [200, 429, 200]
+    assert events == [(f"{u}@example.com", "larp_made", "speaker", True) for u in "ab"]
+
+
+REAL_RECORD = audit.record
+
+
+def test_database_outage_does_not_break_the_app(caplog):
+    asyncio.run(REAL_RECORD({"user": "1", "name": "A", "email": "a@example.com"}, "sign_in"))
+    assert "audit write failed: sign_in" in caplog.text
+    assert "a@example.com" not in caplog.text
