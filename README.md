@@ -43,9 +43,9 @@ the Google user ID, name and email.
 
 Stored in Neon, never photos or twists. Open these in Neon's table view:
 
-- `user_stats`: one row per user, with sign-in method (`source`), sign-ins, larps made and favourite larp
 - `generations`: who made which larp, when, the result, the model and how long it took
-- `users` and `events`: the tables behind them. `source_id` is the ID from the sign-in method, here Google. `events` also has sign-ins and sign-outs
+- `users`: who has signed in. `source` is the sign-in method and `source_id` is their ID there
+- `events`: every sign-in, sign-out and larp
 
 Users not seen for 90 days are deleted with all their events, at the next sign-in by anyone. If the database is
 down the app keeps working, the event is lost, and `audit write failed` appears in the Vercel logs. To set up,
