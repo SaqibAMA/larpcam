@@ -26,7 +26,8 @@ h1 span { display: inline-block; color: var(--ink); background: var(--pink); pad
 header p { margin: 14px 0; font-size: 1.2rem; font-weight: 800; }
 .studio header { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 12px 0; }
 .studio h1 { font-size: 1.9rem; }
-.studio header p, .home #studio, .checking main { visibility: hidden; }
+.studio header p, .home #studio { display: none; }
+.checking main { visibility: hidden; }
 .signed-out #drop, .signed-out #signout, body:not(.signed-out) #signin, .studio #drop, .studio #trust { display: none; }
 
 #mode { display: flex; justify-content: center; border: 0; margin: 0; padding: 0; }
