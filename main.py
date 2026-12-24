@@ -2,8 +2,7 @@ import io
 import logging
 import os
 import time
-from collections import Counter
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -29,8 +28,6 @@ MAX_ASPECT = 3
 SEND_SIDE = 1024
 PAPER_ALLOWED = os.getenv("LARP_MODE", "debug") != "live"
 STATIC = Path(__file__).parent / "static"
-PER_USER_DAILY = int(os.getenv("PER_USER_DAILY", "10"))
-TOTAL_DAILY = int(os.getenv("TOTAL_DAILY", "200"))
 
 TOO_BIG = "That photo is too big. Try a smaller one."
 SECURITY_HEADERS = {
@@ -82,22 +79,16 @@ async def secure(request: Request, call_next):
 app.add_middleware(SessionMiddleware, **auth.SESSION)
 
 
-# ponytail: in-memory, so each server instance counts separately and forgets on restart. Use Redis for a hard cap.
-usage: Counter = Counter()
-usage_day = date.today()
-
-
-def spend_credit(user: str) -> None:
-    global usage_day
-    if usage_day != date.today():
-        usage.clear()
-        usage_day = date.today()
-    if usage["total"] >= TOTAL_DAILY:
+async def spend_credit(user: dict, larp_id: str) -> None:
+    try:
+        out = await audit.reserve(user, larp_id, imagegen.MODEL)
+    except audit.DOWN as e:
+        log.error("larp blocked, allowance check failed: %s", type(e).__name__)
+        raise HTTPException(503, "The larp machine is napping. Try again in a minute.") from e
+    if out == "everyone":
         raise HTTPException(429, "LARP Cam is all larped out today. Come back tomorrow.")
-    if usage[f"user:{user}"] >= PER_USER_DAILY:
-        raise HTTPException(429, "That's your larps for today. Touch grass, come back tomorrow.")
-    usage["total"] += 1
-    usage[f"user:{user}"] += 1
+    if out == "user":
+        raise HTTPException(429, "You're all larped out. Touch grass, come back tomorrow.")
 
 
 def to_jpeg(img: Image.Image) -> bytes:
@@ -126,7 +117,11 @@ def clean_photo(raw: bytes) -> bytes:
 
 
 @app.get("/api/config")
-def config():
+async def config(request: Request):
+    today = datetime.now(UTC).date().isoformat()
+    if request.session.get("day") != today:
+        request.session["day"] = today
+        await audit.record(request.session, "visit")
     return {
         "paperAllowed": PAPER_ALLOWED,
         "larps": [{"id": k, **{f: v[f] for f in ("tab", "emoji", "name", "blurb")}} for k, v in LARPS.items()],
@@ -151,7 +146,7 @@ async def larp(
     live = live or not PAPER_ALLOWED
     clean = await run_in_threadpool(clean_photo, photo)
     if live:
-        spend_credit(request.session["user"])
+        await spend_credit(request.session, larp_id)
     started = time.monotonic()
 
     async def record(event: str) -> None:

@@ -23,10 +23,9 @@ https domain, so use the deployed site to test on a phone.
 | `IMAGE_PROVIDER` | `openai` | A key in `PROVIDERS` |
 | `IMAGE_MODEL` | `gpt-image-2.6-flare` | `gpt-image-2.6-sunburst` for more detail |
 | `IMAGE_QUALITY` | `low` | `low` to `max` |
-| `PER_USER_DAILY` | `10` | Larps per signed-in user per day |
 | `TOTAL_DAILY` | `200` | Spend cap: larps per day across everyone |
 
-**Paper** returns a dummy image for free and skips the daily limits. **Live** calls the image model and costs money.
+**Paper** returns a dummy image for free and skips the limits. **Live** calls the image model and costs money.
 
 ## Google sign-in
 
@@ -45,11 +44,21 @@ Stored in Neon, never photos or twists. Open these in Neon's table view:
 
 - `generations`: who made which larp, when, the result, the model and how long it took
 - `users`: who has signed in. `source` is the sign-in method and `source_id` is their ID there
-- `events`: every sign-in, sign-out and larp
+- `events`: every sign-in, sign-out, first visit of the day and larp
 
 Users not seen for 90 days are deleted with all their events, at the next sign-in by anyone. If the database is
-down the app keeps working, the event is lost, and `audit write failed` appears in the Vercel logs. To set up,
+down people can still sign in and out, the event is lost, and `audit write failed` appears in the Vercel logs. To set up,
 create the `larpcam_app` role, then run `schema.sql` as the owner. That role can write but can't read names or emails.
+
+## Larp allowance
+
+Everyone gets 10 larps on their first day and 3 more for each later day they show up (UTC days). Unused larps carry
+over. Larps that fail on our side are free, ones the AI refuses are not. The numbers are at the top of `audit.py`.
+If the database is down, live larps are blocked, because spending can't be checked. To test the rules:
+
+```sh
+TEST_DATABASE_URL=postgresql://larpcam_app@localhost/disposable uv run pytest test_allowance.py
+```
 
 ## Changing things
 
@@ -60,9 +69,8 @@ create the `larpcam_app` role, then run `schema.sql` as the owner. That role can
 
 Deploy with `vercel deploy --prod --scope saqib-1406s-projects`. All settings live in the Vercel project.
 
-Vercel can run several copies of the app, and each counts `PER_USER_DAILY` and `TOTAL_DAILY` on its own.
-Treat them as a soft limit and set a monthly budget in OpenAI as the hard one. Vercel caps requests and
-responses at 4.5 MB, so keep generated images below that.
+`TOTAL_DAILY` is counted in the database, so it holds however many copies of the app Vercel runs. Also set a
+monthly budget in OpenAI. Vercel caps requests and responses at 4.5 MB, so keep generated images below that.
 
 ## Analytics events
 

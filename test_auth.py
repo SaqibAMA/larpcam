@@ -56,7 +56,7 @@ def test_valid_google_token_signs_in(sign_in, events):
     assert query["redirect_uri"] == ["http://testserver/auth/callback"]
     assert browser.get("/api/config").status_code == 200
     browser.post("/auth/logout")
-    assert events == [("a@example.com", "sign_in", None, None), ("a@example.com", "sign_out", None, None)]
+    assert events == [("a@example.com", e, None, None) for e in ("sign_in", "visit", "sign_out")]
     assert browser.get("/api/config").status_code == 401
 
 
@@ -90,19 +90,11 @@ def test_session_expires(monkeypatch):
     assert signed_in.get("/api/config").status_code == 401
 
 
-def test_daily_limit_is_per_user(monkeypatch, events):
-    main.usage.clear()
-    monkeypatch.setattr(main, "PER_USER_DAILY", 1)
-
-    async def fake(image, prompt):
-        return photo()
-
-    monkeypatch.setitem(main.imagegen.PROVIDERS, "openai", fake)
-    larp = lambda user: client(user).post(
-        "/api/larp", files={"photo": photo()}, data={"larp_id": "speaker", "consent": "true", "live": "true"}
-    ).status_code
-    assert [larp("a"), larp("a"), larp("b")] == [200, 429, 200]
-    assert events == [(f"{u}@example.com", "larp_made", "speaker", True) for u in "ab"]
+def test_visit_is_recorded_once_a_day(events):
+    browser = client("a")
+    browser.get("/api/config")
+    browser.get("/api/config")
+    assert events == [("a@example.com", "visit", None, None)]
 
 
 REAL_RECORD = audit.record

@@ -22,9 +22,9 @@ CREATE INDEX IF NOT EXISTS events_user_at ON events (user_id, at);
 CREATE OR REPLACE VIEW generations AS
 SELECT e.at, e.user_id, u.name, u.email, e.larp, e.event AS result, e.live, e.model, e.seconds
 FROM events e JOIN users u ON u.id = e.user_id
-WHERE e.larp IS NOT NULL
+WHERE e.event IN ('larp_made', 'larp_refused', 'larp_failed')
 ORDER BY e.at DESC;
 
 REVOKE ALL ON users, events, generations FROM larpcam_app;
 GRANT INSERT, DELETE, SELECT (id, source, source_id), UPDATE (email, name) ON users TO larpcam_app;
-GRANT INSERT, SELECT (user_id, at) ON events TO larpcam_app;
+GRANT INSERT, SELECT (user_id, at, event, live) ON events TO larpcam_app;

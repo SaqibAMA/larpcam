@@ -59,7 +59,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #signin h2 { font-size: 2.3rem; }
 #signin .btn { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 24px; font-size: 1.1rem; background: #fff; }
 #signin svg { width: 22px; height: 22px; }
-#signin small { font-size: 1rem; }
 .over #drop { background: var(--pink); }
 #drop b { display: block; margin-bottom: 14px; font-size: 2.5rem; }
 #drop small { display: block; font-size: 1.1rem; }

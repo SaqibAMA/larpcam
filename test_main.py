@@ -36,7 +36,6 @@ def sent(monkeypatch):
 
     monkeypatch.setitem(imagegen.PROVIDERS, "fake", fake)
     monkeypatch.setenv("IMAGE_PROVIDER", "fake")
-    main.usage.clear()
     return calls
 
 
@@ -66,17 +65,21 @@ def test_photo_is_rotated_and_stripped_of_exif(sent):
 @pytest.mark.parametrize(
     "raw, data", [(b"not a photo", {}), (photo()[:900], {}), (photo((100, 100)), {}), (photo((2000, 300)), {}), (photo((9000, 6000)), {}), (None, {"consent": "false"}), (None, {"larp_id": "nope"})]
 )
-def test_bad_requests_never_reach_the_provider(sent, raw, data):
+def test_bad_requests_never_reach_the_provider(sent, events, raw, data):
     assert post(raw, **data).status_code == 400
-    assert not sent and not main.usage
+    assert not sent and "larp_started" not in [e[1] for e in events]
 
 
-def test_daily_limits(sent, monkeypatch):
-    monkeypatch.setattr(main, "PER_USER_DAILY", 1)
-    assert [post().status_code, post().status_code] == [200, 429]
-    main.usage.clear()
-    monkeypatch.setattr(main, "TOTAL_DAILY", 0)
-    assert post().status_code == 429
+@pytest.mark.parametrize("out, status", [("user", 429), ("everyone", 429), (TimeoutError(), 503)])
+def test_no_larp_without_allowance(sent, monkeypatch, out, status):
+    async def reserve(*_):
+        if isinstance(out, Exception):
+            raise out
+        return out
+
+    monkeypatch.setattr(main.audit, "reserve", reserve)
+    assert post().status_code == status
+    assert not sent
 
 
 def test_refusal_is_reported_as_422(monkeypatch, sent):
@@ -92,9 +95,9 @@ def test_large_photo_is_shrunk_before_sending(sent):
     assert Image.open(io.BytesIO(sent[0][0])).size == (1024, 768)
 
 
-def test_paper_mode_never_calls_the_provider_or_spends_credit(sent):
+def test_paper_mode_never_calls_the_provider_or_spends_credit(sent, events):
     assert post(live="false").status_code == 200
-    assert not sent and not main.usage
+    assert not sent and "larp_started" not in [e[1] for e in events]
 
 
 def test_paper_is_unavailable_once_launched(sent, monkeypatch):
