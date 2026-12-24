@@ -94,11 +94,18 @@ THE FINISH: plain and unretouched, with real skin texture, ordinary creases in c
     "forbes": {
         "tab": "Outrageous", "name": "Forbes 30 under 30", "look": NOT_A_SELFIE,
         "blurb": "Please, no autographs",
-        "prompt": """Turn this into the front cover of Forbes magazine's 30 Under 30 issue, starring the subject.
-THE FORMAT: the picture is the flat cover artwork itself, vertical and filling the whole image edge to edge. It is not a photo of a magazine: no table, hands, page edges, spine, shadow, mockup or background around it.
-THE LETTERING: the word "Forbes" in its large, bold serif masthead across the full width of the top, in white, with the top of the subject's head slightly overlapping it while every letter stays readable. Across the lower third, "30 UNDER 30" in very large, bold, clean white capitals. Both are spelled exactly like that, sharp and evenly spaced, and do not cover the face. There is no other text at all: no name, headline, quote, date, price, barcode or web address.
-THE PORTRAIT: the subject from the waist up, large and centred, arms folded, chin level, looking straight into the lens with quiet, enormous self-importance. They wear a sharp black blazer over their own top. If the original photo has several people, they all share the cover, shoulder to shoulder.
-THE LOOK: a real editorial cover shoot. Soft, directional studio light that keeps their true complexion, a plain, deep emerald green studio backdrop with a gentle gradient, crisp focus and rich but natural magazine colour. Real skin texture, with no smoothing or beautifying.""",
+        "prompt": """Turn this into a Forbes 30 Under 30 digital cover starring the subject, indistinguishable in layout and photography from the real ones.
+THE FORMAT: the flat cover artwork itself, vertical, about 4:5, filling the whole image edge to edge. It is not a photo of a magazine: no page edges, spine, table, hands or background around it.
+THE PORTRAIT: a genuine editorial cover headshot. The subject is seen from the waist up, large and centred, with the top of their head in the upper fifth of the picture. Their body is turned slightly to one side with the face towards the camera, arms loosely crossed low on the chest, chin level, eyes sharp and looking straight into the lens, with a small, warm, self-assured smile. Not stern and not a grin. They wear their own clothing from the original photo, neat and well fitted, with no suit or blazer added. If the original has several people, they share the cover, shoulder to shoulder.
+THE PHOTOGRAPHY: shot by a top portrait photographer on a medium-format camera with a short telephoto lens. A large, soft key light from one side shapes the face with a gentle shadow on the other, a small catchlight sits in each eye and there is faint separation from the background. Crisp detail in hair, eyes and fabric. Visible pores and natural skin, with no smoothing, reshaping or beautifying, and their true complexion.
+THE BACKDROP: a studio set of a few large, overlapping flat panels in close shades of one rich colour that flatters their clothes, such as slate blue, deep green or burnt orange, with soft shadows between the panels.
+THE LAYOUT, all lettering flat, sharp, pure white and correctly spelled:
+1. Top centre, touching the top edge: a small solid red rectangle containing "DIGITAL COVER" in tiny, bold, white sans-serif capitals.
+2. Just below it, centred, a little over half the width of the cover: the masthead "Forbes" in its bold, classic, high-contrast serif, with a capital F and the rest lowercase. The top of the subject's head and hair is in front of the masthead and hides the lower part of its middle letters, while the word is still instantly readable.
+3. Bottom left, about a third of the width: "30", "UNDER" and "30" stacked on three tightly spaced lines, left-aligned, in a tall, condensed, elegant serif with very thick and very thin strokes. It overlaps the subject's arm and clothing, never the face.
+4. Directly under that, left-aligned on three lines of small, bold, widely spaced sans-serif capitals: "MEET THE CLASS OF 2027:", "600 LARPERS RESHAPING THE FUTURE", "OF 20 INDUSTRIES, ALLEGEDLY".
+5. On the right at about shoulder height, in empty backdrop, two short centred lines of small sans-serif: "Stealth Startup" in light grey, then "FOUNDER & CEO" in bold white capitals.
+No other text, logos, names, quotes, barcodes or dates.""",
     },
     "baddie": {
         "tab": "Outrageous", "name": "With a baddie",
