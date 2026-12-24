@@ -8,6 +8,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from starlette.formparsers import MultiPartParser
@@ -15,10 +16,10 @@ from starlette.formparsers import MultiPartParser
 import imagegen
 from larps import LARPS, build_prompt
 
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 # Starlette writes uploads above this size (1 MB by default) to a temp file on disk.
 MultiPartParser.spool_max_size = MAX_UPLOAD_BYTES
-MAX_PIXELS = 50_000_000
+MAX_PIXELS = 12_000_000
 MIN_SIDE = 256
 MAX_ASPECT = 3
 SEND_SIDE = 1024
@@ -27,8 +28,48 @@ STATIC = Path(__file__).parent / "static"
 PER_IP_DAILY = int(os.getenv("PER_IP_DAILY", "10"))
 TOTAL_DAILY = int(os.getenv("TOTAL_DAILY", "200"))
 
+TOO_BIG = "That photo is too big. Try a smaller one."
+SECURITY_HEADERS = {
+    "Content-Security-Policy": "; ".join([
+        "default-src 'none'",
+        "script-src 'self' https://www.googletagmanager.com",
+        "style-src 'self' https://fonts.googleapis.com",
+        "font-src https://fonts.gstatic.com",
+        "img-src 'self' blob: data: https://*.google-analytics.com https://www.googletagmanager.com",
+        "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+        "form-action 'self'",
+        "base-uri 'none'",
+        "frame-ancestors 'none'",
+    ]),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
+
 log = logging.getLogger("uvicorn.error")
 app = FastAPI(title="LARP Cam", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+def refusal(request: Request) -> JSONResponse | None:
+    if request.method != "POST":
+        return None
+    if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+        return JSONResponse({"detail": "Larps can only be made on LARP Cam."}, 403)
+    length = request.headers.get("content-length", "0")
+    if not length.isdecimal() or int(length) > MAX_UPLOAD_BYTES + 64 * 1024:
+        return JSONResponse({"detail": TOO_BIG}, 413)
+    return None
+
+
+@app.middleware("http")
+async def secure(request: Request, call_next):
+    response = refusal(request) or await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
+
 
 # ponytail: in-memory, so each server instance counts separately and forgets on restart. Use Redis for a hard cap.
 usage: Counter = Counter()
@@ -66,7 +107,7 @@ def clean_photo(raw: bytes) -> bytes:
     try:
         img = Image.open(io.BytesIO(raw), formats=["JPEG", "PNG", "WEBP"])
         if img.width * img.height > MAX_PIXELS:
-            raise HTTPException(400, "That photo is enormous. Try one under 50 megapixels.")
+            raise HTTPException(400, "That photo is enormous. Try one under 12 megapixels.")
         if min(img.size) < MIN_SIDE:
             raise HTTPException(400, f"That photo is tiny. It needs to be at least {MIN_SIDE}px on each side.")
         if max(img.size) > MAX_ASPECT * min(img.size):
@@ -103,7 +144,7 @@ async def larp(
     if larp_id not in LARPS:
         raise HTTPException(400, "Unknown larp.")
     if len(photo) > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, "That photo is over 20 MB. Try a smaller one.")
+        raise HTTPException(413, TOO_BIG)
     live = live or not PAPER_ALLOWED
     clean = await run_in_threadpool(clean_photo, photo)
     if live:

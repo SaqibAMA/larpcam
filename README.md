@@ -32,7 +32,7 @@ and open `http://<your Mac's IP>:8000`.
 
 ## Deploying
 
-Pushing to `main` deploys to Vercel. `OPENAI_API_KEY` and `LARP_MODE=live` are set in the Vercel project.
+Deploy with `vercel deploy --prod --scope saqib-1406s-projects`. `OPENAI_API_KEY` and `LARP_MODE=live` are set in the Vercel project.
 
 Vercel can run several copies of the app, and each counts `PER_IP_DAILY` and `TOTAL_DAILY` on its own.
 Treat them as a soft limit and set a monthly budget in OpenAI as the hard one. Vercel caps requests and

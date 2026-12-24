@@ -106,7 +106,7 @@ def test_uploads_never_touch_the_disk(sent, monkeypatch):
         raise AssertionError("upload written to disk")
 
     monkeypatch.setattr("tempfile.TemporaryFile", no_disk)
-    big = photo() + b"\0" * 5_000_000
+    big = photo() + b"\0" * 3_000_000
     assert post(big).status_code == 200
 
 
@@ -127,3 +127,31 @@ def test_forwarded_ip_is_only_trusted_on_vercel(sent, monkeypatch):
     main.usage.clear()
     monkeypatch.setenv("VERCEL", "1")
     assert [send("1.1.1.1"), send("2.2.2.2"), send("1.1.1.1")] == [200, 200, 429]
+
+
+@pytest.mark.parametrize("path", ["/", "/app.js", "/api/config", "/missing"])
+def test_security_headers_are_on_every_response(path):
+    headers = TestClient(main.app).get(path).headers
+    assert "frame-ancestors 'none'" in headers["content-security-policy"]
+    assert "unsafe" not in headers["content-security-policy"]
+    assert headers["x-content-type-options"] == "nosniff"
+
+
+@pytest.mark.parametrize("site, status", [("cross-site", 403), ("same-site", 403), ("same-origin", 200)])
+def test_other_websites_cannot_spend_our_credits(sent, site, status):
+    r = TestClient(main.app).post(
+        "/api/larp", files={"photo": photo()}, headers={"sec-fetch-site": site},
+        data={"larp_id": "speaker", "consent": "true", "live": "true"},
+    )
+    assert r.status_code == status
+    assert len(sent) == (status == 200)
+
+
+def test_oversized_upload_is_refused(sent):
+    assert post(photo() + b"\0" * 5_000_000).status_code == 413
+    assert not sent
+
+
+@pytest.mark.parametrize("path", ["/main.py", "/.env", "/..%2f.env", "/%2e%2e/main.py", "/docs", "/openapi.json"])
+def test_source_and_secrets_are_not_served(path):
+    assert TestClient(main.app).get(path).status_code == 404
