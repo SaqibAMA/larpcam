@@ -26,13 +26,14 @@ LARPS = {
         "blurb": "85mm lens, zero effort",
         "prompt": "Reshoot this as a portrait from a paid professional session. The photographer stands about three metres away at eye level with an 85mm f/2 lens, framing the subject from the waist up in a vertical composition. The subject stands tall with shoulders turned slightly away, face towards the camera, both arms relaxed and a natural, confident expression. No phone, no outstretched arm and no wide-angle selfie distortion. Light the face with soft, directional late-afternoon sun and a gentle rim light on the hair. Keep the eyes sharp and the skin real, with visible pores and texture and no smoothing. Keep the same location recognisable but softly out of focus, and leave out passers-by and clutter. Finish with restrained, true-to-life magazine colour, no HDR and no heavy orange tint.",
     },
-    "ice-bath": {
-        "tab": "Brag", "name": "5am ice bath",
-        "blurb": "You're still asleep",
-        "prompt": """Turn this into a smug photo of the subject taking an ice bath at dawn.
-THE SUBJECT: sitting chest-deep in a round black tub full of water and ice cubes, wearing a plain black long-sleeved T-shirt and a small woolly hat, both forearms resting on the rim. They look into the camera, trying to seem calm, with a tight jaw and slightly raised shoulders that show they are freezing.
-THE SCENE: a small, ordinary back garden with a wooden fence, damp paving, a plastic chair with a folded towel, a steaming mug and a hardback book with a blank cover lying open face down. A kitchen window glows behind. Pale blue early morning light, just bright enough to see their face clearly.
-THE SHOT: vertical, from standing height about a metre and a half away, as if a tired partner was asked to take it.""" + SNAPSHOT,
+    "cafe-coding": {
+        "tab": "Brag", "name": "Coding in a cafe",
+        "blurb": "One flat white, six hours",
+        "prompt": """Turn this into an ordinary phone snapshot of the subject coding alone in a neighbourhood cafe, taken by a friend who was told to make it look like they had not noticed.
+THE SUBJECT: seated at a small wooden table, seen from the waist up at a three-quarter angle, both hands on the keyboard of an open laptop. They look just past the screen with a calm, slightly furrowed, deep-in-thought expression, as if solving something important. Over-ear headphones rest around their neck and do not hide their face.
+THE LAPTOP: a plain, unbranded grey laptop turned partly towards the camera, so a slice of the screen shows a dark code editor with short, indented lines in a few muted colours. The code is too small and soft to read. No logos or stickers.
+THE SCENE: a flat white with untouched latte art, a half-eaten croissant on a small plate, a notebook with a pen lying across it and a phone face down. Behind them are a worn brick wall, a shelf of plants, a wooden counter with an espresso machine and one other customer who is clearly waiting for the table. Soft, slightly grey window light from one side.
+THE SHOT: vertical, at seated eye level from the next table, about a metre and a half away.""" + SNAPSHOT,
     },
     "speaker": {
         "tab": "Delulu", "name": "Guest speaker",
