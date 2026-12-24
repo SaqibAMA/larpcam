@@ -19,7 +19,6 @@ https domain, so use the deployed site to test on a phone.
 | `SESSION_SECRET` | required | Signs the login cookie: `openssl rand -hex 32` |
 | `BASE_URL` | required | `http://localhost:8000` locally, the public URL when deployed |
 | `LARP_MODE` | `debug` | `debug` shows a Paper/Live switch. **Set `live` when you launch**: hides it, every larp is real |
-| `GA_MEASUREMENT_ID` | off | GA4 ID, `G-XXXXXXX` |
 | `IMAGE_PROVIDER` | `openai` | A key in `PROVIDERS` |
 | `IMAGE_MODEL` | `gpt-image-2.6-flare` | `gpt-image-2.6-sunburst` for more detail |
 | `IMAGE_QUALITY` | `low` | `low` to `max` |
@@ -54,7 +53,9 @@ responses at 4.5 MB, so keep generated images below that.
 
 ## Analytics events
 
-`photo_uploaded` → `larp_started` → `larp_generated` / `larp_failed` → `share_opened` / `larp_saved` / `larp_redo`
+The GA4 ID is `GA_ID` in `static/app.js`. It only loads over https, so local testing isn't counted.
+
+`login_clicked` → `login` / `login_failed` → `photo_uploaded` → `larp_started` → `larp_generated` / `larp_failed` → `share_opened` / `larp_saved` / `larp_redo`
 
 `share_opened` → `share_network_clicked` (which `network` people want) / `larp_shared`
 

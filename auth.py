@@ -50,7 +50,7 @@ async def callback(request: Request):
         return RedirectResponse("/?signin=failed", 303)
     request.session.clear()
     request.session["user"] = user
-    return RedirectResponse("/", 303)
+    return RedirectResponse("/?signin=ok", 303)
 
 
 @router.post("/logout", status_code=204)

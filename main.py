@@ -38,7 +38,7 @@ SECURITY_HEADERS = {
         "style-src 'self' https://fonts.googleapis.com",
         "font-src https://fonts.gstatic.com",
         "img-src 'self' blob: data: https://*.google-analytics.com https://www.googletagmanager.com",
-        "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+        "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com",
         "form-action 'self'",
         "base-uri 'none'",
         "frame-ancestors 'none'",
@@ -127,7 +127,6 @@ def clean_photo(raw: bytes) -> bytes:
 def config():
     return {
         "paperAllowed": PAPER_ALLOWED,
-        "gaId": os.getenv("GA_MEASUREMENT_ID", ""),
         "larps": [{"id": k, **{f: v[f] for f in ("tab", "emoji", "name", "blurb")}} for k, v in LARPS.items()],
     }
 

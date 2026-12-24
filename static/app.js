@@ -8,8 +8,17 @@ const isLive = () => !paperAllowed || document.querySelector("[name=mode]:checke
 const cacheKey = (larp, live = isLive()) => `${live ? "live" : "paper"}:${larp.id}`;
 const twist = () => $("twist").value.trim();
 
+const GA_ID = "G-VSJREZFVP3";
 window.dataLayer = [];
 function gtag() { dataLayer.push(arguments); }
+gtag("js", new Date());
+gtag("config", GA_ID);
+if (location.protocol === "https:") {
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  document.head.append(script);
+}
 const track = (name, params = {}) => gtag("event", name, { mode: isLive() ? "live" : "paper", ...params });
 const larpInfo = larp => ({ larp_id: larp.id, larp_tab: larp.tab });
 
@@ -356,9 +365,13 @@ $("signout").onclick = async () => {
   showSignIn();
 };
 
-if (new URLSearchParams(location.search).get("signin") === "failed") {
-  fail("Sign-in didn't work. Give it another go.");
+$("signin").querySelector("a").onclick = () => track("login_clicked");
+
+const signin = new URLSearchParams(location.search).get("signin");
+if (signin) {
   history.replaceState(null, "", "/");
+  track(signin === "ok" ? "login" : "login_failed", { method: "Google" });
+  if (signin !== "ok") fail("Sign-in didn't work. Give it another go.");
 }
 
 fetch("/api/config").then(async res => {
@@ -370,12 +383,4 @@ fetch("/api/config").then(async res => {
   paperAllowed = config.paperAllowed;
   $("mode").hidden = !paperAllowed;
   if (photo) renderPicker();
-  if (!config.gaId) return;
-  $("ga-note").hidden = false;
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = `https://www.googletagmanager.com/gtag/js?id=${config.gaId}`;
-  document.head.append(s);
-  gtag("js", new Date());
-  gtag("config", config.gaId);
 }).catch(() => fail("Couldn't load LARP Cam. Refresh the page."));

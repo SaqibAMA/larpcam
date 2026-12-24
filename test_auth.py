@@ -49,7 +49,7 @@ def sign_in(monkeypatch):
 
 def test_valid_google_token_signs_in(sign_in):
     browser, location, query = sign_in()
-    assert location == "/"
+    assert location == "/?signin=ok"
     assert query["scope"] == ["openid"] and query["code_challenge_method"] == ["S256"]
     assert query["redirect_uri"] == ["http://testserver/auth/callback"]
     assert browser.get("/api/config").status_code == 200
