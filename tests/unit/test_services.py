@@ -54,6 +54,20 @@ def test_unused_larps_carry_over(storage, images):
     assert larps_until_blocked(storage, images, ann) == 12
 
 
+def test_larps_left_matches_what_they_can_make(storage, images):
+    ann = sign_in(storage)
+
+    def left():
+        return asyncio.run(services.larps_left(ann, storage))
+
+    assert left() == 10
+    larp(storage, images, ann)
+    assert left() == 9
+    storage.next_day()
+    assert left() == 12 == larps_until_blocked(storage, images, ann)
+    assert left() == 0
+
+
 def test_opening_the_app_many_times_in_a_day_earns_nothing_extra(storage, images):
     ann = sign_in(storage)
     for _ in range(20):

@@ -80,7 +80,7 @@ async function withWatermark(blob) {
   const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
   const ctx = canvas.getContext("2d");
   const side = Math.min(image.width, image.height);
-  const width = side * 0.28, height = width * logo.naturalHeight / logo.naturalWidth, margin = side * 0.03;
+  const width = side * 0.14, height = width * logo.naturalHeight / logo.naturalWidth, margin = side * 0.03;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(image, 0, 0);
   ctx.globalAlpha = getComputedStyle(logo).opacity;
@@ -185,6 +185,15 @@ function setBusy(on) {
   for (const id of ["tabs", "strip", "compare", "twist", "mode", "history", "leave", "actions"]) $(id).inert = on;
 }
 
+async function showLeft() {
+  const res = await fetch("/api/allowance").catch(() => null);
+  $("left").hidden = !res?.ok;
+  if (!res?.ok) return;
+  const { left, perDay } = await res.json();
+  const newDay = new Date(new Date().setUTCHours(24, 0, 0, 0)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  $("left").textContent = `${left} larp${left === 1 ? "" : "s"} left. ${perDay} more after ${newDay}.`;
+}
+
 async function make(larp) {
   if (busy || !await hasConsent()) return;
   fail("");
@@ -233,6 +242,7 @@ async function make(larp) {
   } finally {
     clearInterval(jokeTimer);
     setBusy(false);
+    showLeft();
   }
 }
 
@@ -425,4 +435,5 @@ fetch("/api/config").then(async res => {
   paperAllowed = config.paperAllowed;
   $("mode").hidden = !paperAllowed;
   if (photo) renderPicker();
+  showLeft();
 }).catch(() => fail("Couldn't load LARP Cam. Refresh the page."));

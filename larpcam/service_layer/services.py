@@ -45,6 +45,12 @@ async def sign_out(user_id: int, storage: Storage) -> None:
         pass
 
 
+async def larps_left(user_id: int, storage: Storage) -> int:
+    async with storage() as uow:
+        history = await uow.events.list(user_id)
+    return max(0, allowance.larps_left(history, datetime.now(UTC).date()))
+
+
 async def make_larp(
     user_id: int, photo: bytes, larp_id: str, twist: str, consent: bool, total_daily: int, storage: Storage, images: Images
 ) -> bytes:

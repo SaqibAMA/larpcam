@@ -48,7 +48,7 @@ def test_visit_is_recorded_once_a_day(browser, storage):
 
 
 def test_every_api_route_needs_a_valid_session():
-    routes = [("GET", "/api/config"), ("POST", "/api/larp"), ("GET", "/api/anything-added-later")]
+    routes = [("GET", "/api/config"), ("GET", "/api/allowance"), ("POST", "/api/larp"), ("GET", "/api/anything-added-later")]
     cookies = [{}, {"session": cookie({"user_id": 1}, secret="forged")}, {"session": cookie({"user": "old", "email": "a@x"})}]
     for stranger in [TestClient(app, cookies=c) for c in cookies]:
         for method, path in routes:
@@ -91,3 +91,9 @@ def test_security_headers_are_on_every_response(browser, path):
 @pytest.mark.parametrize("path", ["/main.py", "/.env", "/..%2f.env", "/%2e%2e/main.py", "/docs", "/openapi.json"])
 def test_source_and_secrets_are_not_served(browser, path):
     assert browser.get(path).status_code == 404
+
+
+def test_allowance_counts_down(browser, storage):
+    assert browser.get("/api/allowance").json() == {"left": 10, "perDay": 3}
+    storage.down = True
+    assert browser.get("/api/allowance").status_code == 503

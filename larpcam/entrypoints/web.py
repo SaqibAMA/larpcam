@@ -10,6 +10,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from larpcam import config
 from larpcam.domain import exceptions
+from larpcam.domain.allowance import RETURN_DAY_LARPS
 from larpcam.domain.larps import LARPS
 from larpcam.entrypoints import auth
 from larpcam.entrypoints.dependencies import LiveImages, Paper, Storage
@@ -59,6 +60,11 @@ async def read_config(request: Request, storage: Storage):
         "paperAllowed": config.PAPER_ALLOWED,
         "larps": [{"id": k, **{f: v[f] for f in ("tab", "name", "blurb")}} for k, v in LARPS.items()],
     }
+
+
+@app.get("/api/allowance")
+async def read_allowance(request: Request, storage: Storage):
+    return {"left": await services.larps_left(request.session["user_id"], storage), "perDay": RETURN_DAY_LARPS}
 
 
 @app.post("/api/larp")
