@@ -22,14 +22,24 @@ async def record(
             async with await psycopg.AsyncConnection.connect(
                 os.environ["DATABASE_URL"], sslrootcert=certifi.where(), prepare_threshold=None
             ) as db:
-                await db.execute(
-                    "INSERT INTO users (id, email, name) VALUES (%(user)s, %(email)s, %(name)s) "
-                    "ON CONFLICT (id) DO UPDATE SET email = %(email)s, name = %(name)s, last_seen = now()",
+                # Update first: an upsert would use up a new id on every visit.
+                found = await db.execute(
+                    "UPDATE users SET email = %(email)s, name = %(name)s, last_seen = now() "
+                    "WHERE source = 'google' AND source_id = %(user)s RETURNING id",
                     who,
                 )
+                row = await found.fetchone()
+                if not row:
+                    added = await db.execute(
+                        "INSERT INTO users (source, source_id, email, name) "
+                        "VALUES ('google', %(user)s, %(email)s, %(name)s) "
+                        "ON CONFLICT (source, source_id) DO UPDATE SET last_seen = now() RETURNING id",
+                        who,
+                    )
+                    row = await added.fetchone()
                 await db.execute(
                     "INSERT INTO events (user_id, event, larp, live, model, seconds) VALUES (%s, %s, %s, %s, %s, %s)",
-                    (who["user"], event, larp, live, model, seconds),
+                    (row[0], event, larp, live, model, seconds),
                 )
                 if event == "sign_in":
                     await db.execute(
