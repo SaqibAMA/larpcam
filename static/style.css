@@ -146,9 +146,11 @@ dialog .btn { width: 100%; margin-top: 10px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
 .btn.danger { background: var(--orange); }
 #gallery-error { margin: 0 0 16px; padding: 12px 16px; font-weight: 800; background: var(--orange); border: 3px solid var(--ink); border-radius: 18px; }
-#socials { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
-#socials .btn { min-height: 64px; margin: 0; border-radius: 18px; background: var(--pink); }
-#socials .btn:nth-child(4n + 2), #socials .btn:nth-child(4n + 3) { background: var(--orange); }
+#socials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+#open-x:not([hidden]) + #native { background: var(--paper); }
+#socials .btn { min-height: 56px; padding: 8px 0; font-size: min(1rem, 3.9vw); margin: 0; border-radius: 18px; background: var(--pink); }
+#socials .btn:nth-child(3) { background: var(--orange); }
+#socials #to-x { grid-column: 1 / -1; color: var(--paper); background: var(--ink); }
 #soon { min-height: 2.6em; margin: 14px 0 4px; font-weight: 800; }
 :focus-visible, #drop:has(:focus-visible), #mode label:has(:focus-visible) { outline: 4px solid var(--paper); outline-offset: 2px; }
 dialog :focus-visible { outline-color: var(--blue); }

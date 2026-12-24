@@ -252,26 +252,61 @@ let sharing;
 function openShare(file, info) {
   sharing = { file, info };
   $("soon").textContent = "";
+  $("open-x").hidden = true;
   $("native").hidden = !navigator.canShare?.({ files: [file] });
   $("sheet").showModal();
   track("share_opened", info);
 }
 $("share").onclick = () => openShare(results.get(cacheKey(current)).file, larpInfo(current));
 $("socials").onclick = e => {
-  const network = e.target.closest("button")?.textContent;
-  if (!network) return;
-  $("soon").textContent = `${network} sharing is coming soon. Download your larp and post it for now.`;
+  const button = e.target.closest("button");
+  if (!button) return;
+  const network = button.id === "to-x" ? "X" : button.textContent;
   track("share_network_clicked", { ...sharing.info, network });
+  if (network === "X") return postToX();
+  $("open-x").hidden = true;
+  $("soon").textContent = `${network} sharing is coming soon. Download your larp and post it for now.`;
 };
-$("native").onclick = async () => {
+
+function caption() {
+  const larp = larps.find(({ id }) => id === sharing.info.larp_id);
+  return larp?.tab ? `${larp.name}. Allegedly.` : "This definitely happened. Allegedly.";
+}
+
+async function toPng(file) {
+  const image = await createImageBitmap(file);
+  const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+  canvas.getContext("2d").drawImage(image, 0, 0);
+  return new Promise(done => canvas.toBlob(done, "image/png"));
+}
+
+async function postToX() {
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [sharing.file] })) {
+    return shareToApp({ text: `${caption()} ${location.origin}` }, "X");
+  }
+  $("open-x").href = `https://x.com/intent/tweet?${new URLSearchParams({ text: caption(), url: location.origin })}`;
   try {
-    await navigator.share({ files: [sharing.file] });
-    track("larp_shared", sharing.info);
+    // Safari only allows this straight from the tap, so pass the promise instead of awaiting it first.
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(sharing.file) })]);
+    $("soon").textContent = `Larp copied. Open X, then paste it into your post with ${/Mac/.test(navigator.platform) ? "⌘V" : "Ctrl+V"}.`;
+  } catch {
+    $("soon").textContent = "Couldn't copy your larp. Download it, then add it to your post.";
+  }
+  $("open-x").hidden = false;
+  $("open-x").focus();
+}
+$("open-x").onclick = () => track("larp_shared", { ...sharing.info, network: "X" });
+
+async function shareToApp(extra, network) {
+  try {
+    await navigator.share({ files: [sharing.file], ...extra });
+    track("larp_shared", { ...sharing.info, network });
     $("sheet").close();
   } catch (err) {
     if (err.name !== "AbortError") $("soon").textContent = "Couldn't open sharing. Download it instead.";
   }
-};
+}
+$("native").onclick = () => shareToApp({}, "app");
 
 const db = new Promise((resolve, reject) => {
   const open = indexedDB.open("larpcam", 1);

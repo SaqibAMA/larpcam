@@ -90,7 +90,7 @@ The GA4 ID is `GA_ID` in `static/app.js`. It only loads over https, so local tes
 
 `login_clicked` → `login` / `login_failed` (and `logout`) → `photo_uploaded` → `larp_started` → `larp_generated` / `larp_failed` → `share_opened` / `larp_saved` / `larp_redo`
 
-`share_opened` → `share_network_clicked` (which `network` people want) / `larp_shared`
+`share_opened` → `share_network_clicked` (which `network` people want) / `larp_shared` (they left for X or picked an app, not proof they posted)
 
 `tab_opened` shows which tabs people explore. Tabs go from small fib to big lie: Brag, Delulu, Outrageous. `larp_number` counts larps per visit, so you can see who comes back for another.
 
@@ -100,7 +100,7 @@ Photos and twist text are never sent to Google. My larps is stored in the visito
 
 ## To do
 
-- Real sharing to Instagram, TikTok, WhatsApp and X. The buttons are placeholders that say "coming soon".
+- Real sharing to Instagram, TikTok and WhatsApp. The buttons are placeholders that say "coming soon".
 
 ## Privacy promises
 
