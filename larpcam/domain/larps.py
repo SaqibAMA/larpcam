@@ -85,13 +85,14 @@ THE LIGHT: flat, ambient daylight on a mildly hazy afternoon, with low contrast,
 BLENDING, second only to keeping their true complexion: do not cut the person out of the original photo and place them on a background. Re-photograph them inside this scene, as one single exposure from one camera. Discard the original photo's lighting, sharpness and lens perspective and relight them with this scene's daylight, while keeping their identity and true complexion. The light direction, shadow softness, exposure, white balance, sharpness and image noise must match between the person, the sign and the building. Give them soft contact shadows where their hands and arms touch the rail, a faint shadow and reflection on the frame, and a little green and grey bounce light from the shrubs and concrete. Edges of hair and clothing are natural and slightly soft, with no halo, outline or crisp cutout edge.
 THE FINISH: plain and unretouched, with real skin texture, ordinary creases in clothing, faint sensor noise and mild phone JPEG compression. It should look boring and completely believable, like one of twenty near-identical photos in someone's camera roll.""",
     },
-    "award": {
-        "tab": "Outrageous", "name": "Humbled to win this",
-        "blurb": "I don't do it for the awards",
-        "prompt": """Turn this into a photo of the subject receiving a minor industry award in a hotel function room.
-THE SUBJECT: waist up, just right of centre, holding a small clear glass trophy against their chest with one hand and shaking hands with a middle-aged organiser in a grey suit with the other. They look at the camera with a modest, slightly surprised smile, as if they had not rehearsed it.
-THE SCENE: a low carpeted stage with a plain dark blue curtain, a wooden lectern with a gooseneck microphone, and the edge of a round table with a white cloth, half-empty water glasses and a bread basket. Two guests clap politely and one is looking at their phone. The trophy and lectern are blank. Warm, dull ceiling lights.
-THE SHOT: horizontal, taken by a colleague from a nearby table.""",
+    "forbes": {
+        "tab": "Outrageous", "name": "Forbes 30 under 30", "look": "",
+        "blurb": "Please, no autographs",
+        "prompt": """Turn this into a plain, unedited iPhone photo of a large Forbes 30 Under 30 poster starring the subject, lit up in a bus shelter.
+THE POSTER: it fills most of the picture, upright and fully in frame. It looks like a real, professionally designed magazine campaign poster: a clean, warm off-white background, the word "Forbes" in its large black serif masthead across the top, and "30 UNDER 30" in big, bold capitals across the lower third. Both are spelled exactly like that, sharp and evenly spaced. There is no other text at all: no name, quote, date, web address or small print.
+THE PORTRAIT ON IT: the subject from the waist up, large and centred, slightly overlapping the masthead, arms folded, chin level, looking straight at the viewer with quiet, enormous self-importance. They wear a sharp black blazer over their own top. Crisp editorial studio lighting that keeps their true complexion, with real skin texture and no beautifying. If the original photo has several people, they all stand together on the poster. The subject appears only on the poster, never in the street.
+THE STREET: the poster sits behind the glass of an ordinary, slightly scuffed bus shelter on a grey evening, lit evenly from behind. Faint reflections and a few raindrops are on the glass, but not over the face or lettering. At one edge, a tired commuter with a shopping bag waits for the bus, looking at their phone and ignoring the poster completely.
+THE SHOT: vertical, from the standard 1x main camera, 26mm equivalent, handheld at eye level from about two metres away, very slightly tilted. Deep depth of field, neutral white balance, faint noise and mild phone JPEG compression. No bokeh and no dramatic colour grade. It should look like the subject's mum took it.""",
     },
     "baddie": {
         "tab": "Outrageous", "name": "With a baddie",
