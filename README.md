@@ -74,7 +74,7 @@ Follows [architecture-patterns](https://github.com/SaqibAMA/agents/blob/main/gui
 
 ## Changing things
 
-- **New larp:** add an entry to `LARPS` in `larpcam/domain/larps.py` and a `static/icons/<id>.svg`. The UI picks it up. "Surprise me" mixes a random one with a line from `QUIRKS`.
+- **New larp:** add an entry to `LARPS` in `larpcam/domain/larps.py` and a `static/icons/<id>.svg`. The UI picks it up. Every larp gets the iPhone look (`SNAPSHOT`) unless it sets its own `look`. "Surprise me" mixes a random one with a line from `QUIRKS`.
 - **New image provider:** add a class with `live`, `model` and `edit(photo, prompt)` to `larpcam/adapters/images.py`, add it to `PROVIDERS`, and set `IMAGE_PROVIDER`.
 
 ## Deploying

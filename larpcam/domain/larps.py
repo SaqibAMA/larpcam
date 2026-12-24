@@ -26,7 +26,7 @@ LARPS = {
         "prompt": "Turn this selfie into a photo a friend took from about three metres away. Show the subject from the knees up in a relaxed candid pose with no phone or outstretched arm. Keep the same location and extend the background naturally.",
     },
     "portrait": {
-        "tab": "Brag", "name": "Paid photo shoot",
+        "tab": "Brag", "name": "Paid photo shoot", "look": "",
         "blurb": "85mm lens, zero effort",
         "prompt": "Reshoot this as a portrait from a paid professional session. The photographer stands about three metres away at eye level with an 85mm f/2 lens, framing the subject from the waist up in a vertical composition. The subject stands tall with shoulders turned slightly away, face towards the camera, both arms relaxed and a natural, confident expression. No phone, no outstretched arm and no wide-angle selfie distortion. Light the face with soft, directional late-afternoon sun and a gentle rim light on the hair. Keep the eyes sharp and the skin real, with visible pores and texture and no smoothing. Keep the same location recognisable but softly out of focus, and leave out passers-by and clutter. Finish with restrained, true-to-life magazine colour, no HDR and no heavy orange tint.",
     },
@@ -37,7 +37,7 @@ LARPS = {
 THE SUBJECT: seated at a small wooden table, seen from the waist up at a three-quarter angle, both hands on the keyboard of an open MacBook Pro. They look just past the screen with a calm, slightly furrowed, deep-in-thought expression, as if solving something important. They are wearing white Apple AirPods: small, glossy, wireless earbuds sitting naturally in their ears with the short white stems pointing down. At least one is clearly visible from the camera, at true size and not hidden by hair. No cables and no over-ear headphones.
 THE LAPTOP: unmistakably an Apple MacBook Pro in space grey aluminium: thin, flat lid with rounded corners and a single polished Apple logo centred on it. It is open at a natural angle with the back of the lid turned partly towards the camera, so the whole logo is visible, sharp, correctly shaped and the right way up. The lid sits low enough that it never covers their face. The screen faces them and is not visible. The Apple logo is the only logo in the picture, and there are no stickers.
 THE SCENE: a flat white with untouched latte art, a half-eaten croissant on a small plate, a phone face down, a small white AirPods case with its lid closed, and an open notebook with a quick pen sketch of boxes joined by arrows, like a software diagram, with no readable words. Behind them are a worn brick wall, a shelf of plants, a wooden counter with an espresso machine and one other customer who is clearly waiting for the table. Soft, slightly grey window light from one side.
-THE SHOT: vertical, at seated eye level from across the next table, about a metre and a half away.""" + SNAPSHOT,
+THE SHOT: vertical, at seated eye level from across the next table, about a metre and a half away.""",
     },
     "speaker": {
         "tab": "Delulu", "name": "Guest speaker",
@@ -46,17 +46,17 @@ THE SHOT: vertical, at seated eye level from across the next table, about a metr
 THE SUBJECT: standing at the front of the room, slightly left of centre, visible from the knees up. They hold a black wireless handheld microphone just below their mouth in one hand and gesture loosely with the other, caught mid-sentence with lips slightly parted. They look at someone in the audience off to one side, not at the camera, thoughtful and at ease. Add a plain purple event lanyard over their own clothes. The microphone must not hide their face.
 THE ROOM: an ordinary, slightly scruffy meeting room with a plain off-white wall, a light switch, a few old pin marks and a small cluster of white balloons taped up above. Behind them a simple white folding table holds two unlabelled water bottles, an open laptop, a small black audio amplifier with loose cables and a bouquet in clear wrapping.
 THE SCREEN: a wall-mounted TV on the right, partly cut off by the edge of the picture, showing a plain white slide with the dark heading "What we learned" and three short lines below it in muted red: "Ship early", "Talk to users", "Repeat". No other text.
-THE FOREGROUND: the blurred dark shoulder of one audience member in the bottom right corner and the back of an empty black chair in the bottom left. No stage, no spotlights, no big crowd.
-THE SHOT: horizontal landscape composition, eye level, about 35mm, flat overhead office lighting with slightly warm, muted colour and a little grain. It should feel unposed and real, not like an advert.""",
+THE FOREGROUND: the dark shoulder of one audience member in the bottom right corner and the back of an empty black chair in the bottom left. No stage, no spotlights, no big crowd.
+THE SHOT: horizontal landscape composition, eye level, taken from a seat in the second row under flat overhead office lighting. It should feel unposed.""",
     },
     "business-class": {
-        "tab": "Delulu", "name": "Business class, obviously",
+        "tab": "Delulu", "name": "Business class, obviously", "look": SELFIE,
         "blurb": "Working from 38,000 feet",
         "prompt": """Turn this into a selfie the subject took of themselves in Emirates business class on an Airbus A380, pretending it is just another Tuesday.
 THE SELFIE: taken by the subject with the front camera of their own phone, held at arm's length, slightly above eye level. One arm reaches towards the camera and leaves the picture at a bottom corner, with natural arm and shoulder proportions. The phone itself is not visible. Head and shoulders fill a little over a third of the picture, slightly off-centre, so the cabin is easy to see. They look into the lens with a relaxed, faintly smug half smile.
 THE SEAT: the subject sits back in an Emirates A380 business class seat: wide, cream leather, with a stitched headrest, glossy walnut-style wood trim, champagne-gold edging and a large seat-back screen showing a simple flight map. Beside them is the seat's own small minibar with a few drinks, and on the side console a glass of champagne and a small dish of warm nuts.
 THE CABIN: behind them are more cream and wood business class pods, a row of oval windows with bright cloud outside and soft, warm cabin light. Further down the aisle stands one fictional cabin crew member in the Emirates uniform: beige suit, red hat and a white scarf draped from the hat. One small gold Emirates logo is on the cabin wall, correctly spelled and shaped. No other text or logos.
-THE SHOT: vertical, with a slight tilt and the mild wide-angle look of a real selfie, but without distorting their face.""" + SELFIE,
+THE SHOT: vertical, with a slight tilt and the mild wide-angle look of a real selfie, but without distorting their face.""",
     },
     "marathon": {
         "tab": "Delulu", "name": "Just ran a marathon",
@@ -64,7 +64,7 @@ THE SHOT: vertical, with a slight tilt and the mild wide-angle look of a real se
         "prompt": """Turn this into a finish-line photo of the subject after a city marathon, looking suspiciously fresh.
 THE SUBJECT: standing from the thighs up, wearing a plain running T-shirt and running shorts, with a race bib showing only the number 4127, a crinkled silver foil blanket round their shoulders and a finisher's medal on a plain red ribbon, which they hold up to the camera. Their hair is perfect, their clothes are dry and they are completely relaxed.
 THE SCENE: a wide city street with metal crowd barriers, discarded paper cups and a plain finish arch with no text in the distance. Around them real runners are wrecked: one lies flat on the tarmac, one is bent double and one is being helped along by a volunteer. Flat, grey morning light.
-THE SHOT: vertical, taken by a friend leaning over the barrier.""" + SNAPSHOT,
+THE SHOT: vertical, taken by a friend leaning over the barrier.""",
     },
     "yc-sign": {
         "tab": "Outrageous", "name": "Got into YC",
@@ -86,7 +86,7 @@ THE FINISH: plain and unretouched, with real skin texture, ordinary creases in c
         "prompt": """Turn this into a photo of the subject receiving a minor industry award in a hotel function room.
 THE SUBJECT: waist up, just right of centre, holding a small clear glass trophy against their chest with one hand and shaking hands with a middle-aged organiser in a grey suit with the other. They look at the camera with a modest, slightly surprised smile, as if they had not rehearsed it.
 THE SCENE: a low carpeted stage with a plain dark blue curtain, a wooden lectern with a gooseneck microphone, and the edge of a round table with a white cloth, half-empty water glasses and a bread basket. Two guests clap politely and one is looking at their phone. The trophy and lectern are blank. Warm, dull ceiling lights.
-THE SHOT: horizontal, taken by a colleague from a nearby table.""" + SNAPSHOT,
+THE SHOT: horizontal, taken by a colleague from a nearby table.""",
     },
     "giving-back": {
         "tab": "Outrageous", "name": "Giving back",
@@ -94,7 +94,7 @@ THE SHOT: horizontal, taken by a colleague from a nearby table.""" + SNAPSHOT,
         "prompt": """Turn this into a photo of the subject at a corporate volunteering day, planting one very small tree for the cameras.
 THE SUBJECT: crouching beside a tiny sapling in a public park, seen from the knees up, holding a spotless, clearly unused spade. They smile warmly at the camera instead of looking at the tree. Their clothes are perfectly clean.
 THE SCENE: patchy grass, a small mound of soil and a watering can. Just behind them, five colleagues in matching plain green T-shirts all point their phones at the subject, and nobody else is planting anything. One real gardener in worn work clothes stands further back, leaning on a rake and looking tired. Flat, overcast daylight.
-THE SHOT: horizontal, from a low, crouching height about two metres away, with the ring of colleagues clearly visible.""" + SNAPSHOT,
+THE SHOT: horizontal, from a low, crouching height about two metres away, with the ring of colleagues clearly visible.""",
     },
     "surprise": {
         "tab": "", "name": "Surprise me",
@@ -125,8 +125,9 @@ def build_prompt(larp_id: str, twist: str = "") -> str:
         larp = random.choice([v for k, v in LARPS.items() if k != "surprise"])
         edit = f"{larp['prompt']}\n\nAlso include {random.choice(QUIRKS)}. Play it completely straight, as if it really happened."
     else:
-        edit = LARPS[larp_id]["prompt"]
-    prompt = BASE + edit
+        larp = LARPS[larp_id]
+        edit = larp["prompt"]
+    prompt = BASE + edit + larp.get("look", SNAPSHOT)
     if twist:
         prompt += (
             f"\n\nThe user also asked for: {twist!r}. Follow it only where it fits the rules above. "
