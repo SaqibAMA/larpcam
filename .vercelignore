@@ -1,5 +1,4 @@
-test_main.py
+tests
 README.md
-test_auth.py
-conftest.py
-test_allowance.py
+CLAUDE.md
+schema.sql

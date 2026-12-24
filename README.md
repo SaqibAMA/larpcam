@@ -36,7 +36,7 @@ Create an OAuth client (type: Web application) in Google Cloud with these redire
 
 Every route under `/api` returns 401 without a valid session, including any added later. The backend checks
 the signature, issuer, audience, expiry and nonce of Google's token, then sets a signed 7-day cookie holding
-the Google user ID, name and email.
+only our own user ID.
 
 ## Users and activity
 
@@ -47,23 +47,35 @@ Stored in Neon, never photos or twists. Open these in Neon's table view:
 - `events`: every sign-in, sign-out, first visit of the day and larp
 
 Users not seen for 90 days are deleted with all their events, at the next sign-in by anyone. If the database is
-down people can still sign in and out, the event is lost, and `audit write failed` appears in the Vercel logs. To set up,
-create the `larpcam_app` role, then run `schema.sql` as the owner. That role can write but can't read names or emails.
+down nobody can sign in or make a live larp, visits and sign-outs are lost, and `event lost` appears in the Vercel logs. To set up,
+create the `larpcam_app` role, then run `schema.sql` as the owner. That role can add but not change history, and can't read names or emails.
 
 ## Larp allowance
 
 Everyone gets 10 larps on their first day and 3 more for each later day they show up (UTC days). Unused larps carry
-over. Larps that fail on our side are free, ones the AI refuses are not. The numbers are at the top of `audit.py`.
-If the database is down, live larps are blocked, because spending can't be checked. To test the rules:
+over. Larps that fail on our side are free, ones the AI refuses are not. The rules are in
+`larpcam/domain/allowance.py`.
+If the database is down, live larps are blocked, because spending can't be checked. To run the Postgres tests too:
 
 ```sh
-TEST_DATABASE_URL=postgresql://larpcam_app@localhost/disposable uv run pytest test_allowance.py
+TEST_DATABASE_URL=postgresql://larpcam_app@localhost/disposable uv run pytest
 ```
+
+## Layout
+
+Follows [architecture-patterns](https://github.com/SaqibAMA/agents/blob/main/guidelines/architecture-patterns.md).
+
+- `larpcam/domain/`: the rules, with no web or database code (allowance, larps and prompts, photo checks)
+- `larpcam/service_layer/`: one function per use case in `services.py`, and what they need from outside in `ports.py`
+- `larpcam/adapters/`: Postgres and image providers
+- `larpcam/entrypoints/`: routes, Google sign-in, security headers and error messages
+- `tests/`: `unit` (services with fakes, most tests), `integration` (Postgres), `e2e` (HTTP)
+- `main.py`: where Vercel finds the app
 
 ## Changing things
 
-- **New larp:** add an entry to `LARPS` in `larps.py`. The UI picks it up. "Surprise me" mixes a random one with a line from `QUIRKS`.
-- **New image model:** write an `async (photo_bytes, prompt) -> image_bytes` function in `imagegen.py`, add it to `PROVIDERS`, and set `IMAGE_PROVIDER`.
+- **New larp:** add an entry to `LARPS` in `larpcam/domain/larps.py` and a `static/icons/<id>.svg`. The UI picks it up. "Surprise me" mixes a random one with a line from `QUIRKS`.
+- **New image provider:** add a class with `live`, `model` and `edit(photo, prompt)` to `larpcam/adapters/images.py`, add it to `PROVIDERS`, and set `IMAGE_PROVIDER`.
 
 ## Deploying
 

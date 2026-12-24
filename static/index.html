@@ -6,7 +6,7 @@
 <title>LARP Cam: turn your selfie into a flex</title>
 <meta name="description" content="Upload a selfie, pick a larp, look like you have a life.">
 <meta name="theme-color" content="#3d1fff">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
+<link rel="icon" type="image/svg+xml" href="icons/friend-shot.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:wght@500;800&display=swap">
@@ -48,10 +48,10 @@
       <div id="frame">
         <img id="shown" alt="">
         <img id="mark" src="logo.png" alt="" hidden>
+        <button id="compare" class="btn" hidden>See original</button>
+        <button id="change" class="btn">New photo</button>
       </div>
-      <button id="compare" class="btn" hidden>See original</button>
-      <button id="change" class="btn">New photo</button>
-      <div id="loading" hidden><i aria-hidden="true">📸</i><h2 id="joke"></h2></div>
+      <div id="loading" hidden><img src="icons/friend-shot.svg" alt=""><h2 id="joke"></h2></div>
     </div>
     <p id="hint">Tap a larp. That's it.</p>
     <div id="actions" hidden>

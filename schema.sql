@@ -27,4 +27,4 @@ ORDER BY e.at DESC;
 
 REVOKE ALL ON users, events, generations FROM larpcam_app;
 GRANT INSERT, DELETE, SELECT (id, source, source_id), UPDATE (email, name) ON users TO larpcam_app;
-GRANT INSERT, SELECT (user_id, at, event, live) ON events TO larpcam_app;
+GRANT INSERT, SELECT ON events TO larpcam_app;

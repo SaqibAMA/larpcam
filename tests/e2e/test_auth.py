@@ -1,4 +1,5 @@
-import asyncio
+import base64
+import json
 import time
 from urllib.parse import parse_qs, urlparse
 
@@ -7,10 +8,7 @@ from fastapi.testclient import TestClient
 from joserfc import jwt
 from joserfc.jwk import RSAKey
 
-import audit
-import auth
-import main
-from test_main import client, photo
+from larpcam.entrypoints import auth, web
 
 GOOGLE_KEY = RSAKey.generate_key(2048, {"kid": "google"})
 ATTACKER_KEY = RSAKey.generate_key(2048, {"kid": "google"})
@@ -30,7 +28,7 @@ def sign_in(monkeypatch):
     monkeypatch.setattr(auth.oauth.google, "load_server_metadata", metadata)
 
     def run(key=GOOGLE_KEY, state=None, alg="RS256", **claims):
-        browser = TestClient(main.app, follow_redirects=False)
+        browser = TestClient(web.app, follow_redirects=False)
         query = parse_qs(urlparse(browser.get("/auth/login").headers["location"]).query)
         now = int(time.time())
         claims = {
@@ -49,14 +47,17 @@ def sign_in(monkeypatch):
     return run
 
 
-def test_valid_google_token_signs_in(sign_in, events):
+def test_valid_google_token_signs_in(sign_in, storage):
     browser, location, query = sign_in()
     assert location == "/?signin=ok"
     assert query["scope"] == ["openid email profile"] and query["code_challenge_method"] == ["S256"]
     assert query["redirect_uri"] == ["http://testserver/auth/callback"]
+    session = json.loads(base64.b64decode(browser.cookies["session"].split(".")[0]))
+    assert session == {"user_id": 1}
     assert browser.get("/api/config").status_code == 200
     browser.post("/auth/logout")
-    assert events == [("a@example.com", e, None, None) for e in ("sign_in", "visit", "sign_out")]
+    assert storage.kinds == ["sign_in", "visit", "sign_out"]
+    assert storage.users["google", "42"].email == "a@example.com"
     assert browser.get("/api/config").status_code == 401
 
 
@@ -74,33 +75,15 @@ def test_bad_google_tokens_are_rejected(sign_in, bad):
     assert browser.get("/api/config").status_code == 401
 
 
-def test_every_api_route_needs_a_valid_session():
-    routes = [("GET", "/api/config"), ("POST", "/api/larp"), ("GET", "/api/anything-added-later")]
-    strangers = [client(user=None), client(secret="forged"), client(user="")]
-    for stranger in strangers:
-        for method, path in routes:
-            assert stranger.request(method, path).status_code == 401, path
-
-
-def test_session_expires(monkeypatch):
-    signed_in = client()
-    assert signed_in.get("/api/config").status_code == 200
+def test_session_expires(browser, monkeypatch):
+    assert browser.get("/api/config").status_code == 200
     real = time.time
-    monkeypatch.setattr("time.time", lambda: real() + auth.SESSION["max_age"] + 60)
-    assert signed_in.get("/api/config").status_code == 401
+    monkeypatch.setattr("time.time", lambda: real() + web.SESSION_SECONDS + 60)
+    assert browser.get("/api/config").status_code == 401
 
 
-def test_visit_is_recorded_once_a_day(events):
-    browser = client("a")
-    browser.get("/api/config")
-    browser.get("/api/config")
-    assert events == [("a@example.com", "visit", None, None)]
-
-
-REAL_RECORD = audit.record
-
-
-def test_database_outage_does_not_break_the_app(caplog):
-    asyncio.run(REAL_RECORD({"user": "1", "name": "A", "email": "a@example.com"}, "sign_in"))
-    assert "audit write failed: sign_in" in caplog.text
-    assert "a@example.com" not in caplog.text
+def test_sign_in_fails_cleanly_when_the_database_is_down(sign_in, storage):
+    storage.down = True
+    browser, location, _ = sign_in()
+    assert location == "/?signin=failed"
+    assert browser.get("/api/config").status_code == 401

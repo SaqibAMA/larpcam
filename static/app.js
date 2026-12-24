@@ -143,9 +143,9 @@ function renderPicker() {
   }));
   $("strip").replaceChildren(...larps.filter(larp => larp.tab === tab || !larp.tab).map(larp => {
     const tile = document.createElement("button");
-    tile.className = `tile c${tabs.indexOf(larp.tab) + 1}`;
+    tile.className = "tile";
     tile.dataset.id = larp.id;
-    tile.innerHTML = `<i aria-hidden="true">${larp.emoji}</i><b>${larp.name}</b>`;
+    tile.innerHTML = `<img src="icons/${larp.id}.svg" alt=""><b>${larp.name}</b>`;
     tile.onclick = () => pick(larp);
     return tile;
   }));
