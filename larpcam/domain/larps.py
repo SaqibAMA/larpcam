@@ -62,13 +62,14 @@ THE SEAT: the subject sits back in an Emirates A380 business class seat: wide, c
 THE CABIN: behind them are more cream and wood business class pods, a row of oval windows with bright cloud outside and soft, warm cabin light. Further down the aisle stands one fictional cabin crew member in the Emirates uniform: beige suit, red hat and a white scarf draped from the hat. One small gold Emirates logo is on the cabin wall, correctly spelled and shaped. No other text or logos.
 THE SHOT: vertical, with a slight tilt and the mild wide-angle look of a real selfie, but without distorting their face.""",
     },
-    "giving-back": {
-        "tab": "Delulu", "name": "Giving back",
-        "blurb": "One tree, five photographers",
-        "prompt": """Turn this into a photo of the subject at a corporate volunteering day, planting one very small tree for the cameras.
-THE SUBJECT: crouching beside a tiny sapling in a public park, seen from the knees up, holding a spotless, clearly unused spade. They smile warmly at the camera instead of looking at the tree. Their clothes are perfectly clean.
-THE SCENE: patchy grass, a small mound of soil and a watering can. Just behind them, five colleagues in matching plain green T-shirts all point their phones at the subject, and nobody else is planting anything. One real gardener in worn work clothes stands further back, leaning on a rake and looking tired. Flat, overcast daylight.
-THE SHOT: horizontal, from a low, crouching height about two metres away, with the ring of colleagues clearly visible.""",
+    "new-car": {
+        "tab": "Delulu", "name": "New car day",
+        "blurb": "The owner is in the shop",
+        "prompt": """Turn this into a photo of the subject posing with a Porsche 911 as if they have just bought it, taken by a friend on an ordinary city street.
+THE SUBJECT: standing beside the front wing, seen from the knees up, leaning back lightly against the car with their arms loosely folded and a car key held casually in one hand. They look at the camera with a calm, slightly too pleased smile.
+THE CAR: unmistakably a current Porsche 911 in glossy dark green, parked at the kerb and seen from a front three-quarter angle, with its round headlights, low sloping bonnet and wide rear arches in correct proportion. The Porsche crest sits on the bonnet, small, sharp and correctly shaped. The number plate is blank. Clean, natural reflections of the street run along the paint, including a soft reflection of the subject where they lean.
+THE SCENE: a normal, slightly shabby shopping street with a dry cleaner, a bakery and a parking meter, all with no readable signs. Behind the car, a man holding a coffee and a shopping bag has just stopped on the pavement and is staring at the subject, confused, as if it might be his car. Flat, bright, overcast daylight.
+THE SHOT: horizontal, at standing eye level from about three metres away, with the subject large in the frame and the front half of the car clearly visible.""",
     },
     "yc-sign": {
         "tab": "Outrageous", "name": "Got into YC",
