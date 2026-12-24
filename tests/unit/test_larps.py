@@ -24,8 +24,8 @@ def test_every_larp_has_an_icon(larp_id):
     assert (Path(__file__).parents[2] / "static" / "icons" / f"{larp_id}.svg").exists()
 
 
-@pytest.mark.parametrize("larp_id", LARPS)
-def test_every_larp_looks_like_an_iphone_photo(larp_id):
+@pytest.mark.parametrize("larp_id", LARPS.keys() - {"forbes", "surprise"})
+def test_every_larp_but_the_magazine_cover_looks_like_an_iphone_photo(larp_id):
     assert "unedited iPhone photo" in build_prompt(larp_id)
 
 
