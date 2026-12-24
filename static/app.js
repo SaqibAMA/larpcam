@@ -179,7 +179,7 @@ function setBusy(on) {
   document.body.classList.toggle("busy", on);
   $("loading").hidden = !on;
   $("change").hidden = on;
-  for (const id of ["tabs", "strip", "compare", "twist", "mode", "history", "actions"]) $(id).inert = on;
+  for (const id of ["tabs", "strip", "compare", "twist", "mode", "history", "leave", "actions"]) $(id).inert = on;
 }
 
 async function make(larp) {
@@ -360,9 +360,11 @@ function showSignIn() {
   document.body.className = "home signed-out";
 }
 
-$("signout").onclick = async () => {
-  await fetch("/auth/logout", { method: "POST" });
-  showSignIn();
+for (const button of document.querySelectorAll("[data-signout]")) button.onclick = async () => {
+  const res = await fetch("/auth/logout", { method: "POST" }).catch(() => null);
+  if (!res?.ok) return fail("Couldn't sign you out. Try again.");
+  track("logout");
+  location.replace("/");
 };
 
 $("signin").querySelector("a").onclick = () => track("login_clicked");

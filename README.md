@@ -55,7 +55,7 @@ responses at 4.5 MB, so keep generated images below that.
 
 The GA4 ID is `GA_ID` in `static/app.js`. It only loads over https, so local testing isn't counted.
 
-`login_clicked` → `login` / `login_failed` → `photo_uploaded` → `larp_started` → `larp_generated` / `larp_failed` → `share_opened` / `larp_saved` / `larp_redo`
+`login_clicked` → `login` / `login_failed` (and `logout`) → `photo_uploaded` → `larp_started` → `larp_generated` / `larp_failed` → `share_opened` / `larp_saved` / `larp_redo`
 
 `share_opened` → `share_network_clicked` (which `network` people want) / `larp_shared`
 
