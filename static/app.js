@@ -212,7 +212,9 @@ async function make(larp) {
     const res = await fetch("/api/larp", { method: "POST", body });
     if (!res.ok) {
       const detail = (await res.json().catch(() => ({}))).detail;
-      throw Object.assign(new Error(typeof detail === "string" ? detail : "Something broke. Try again."), { status: res.status });
+      const blocked = res.status === 403 || res.status === 429;
+      const fallback = blocked ? "Too many larps from your network. Give it 10 minutes." : "Something broke. Try again.";
+      throw Object.assign(new Error(typeof detail === "string" ? detail : fallback), { status: res.status });
     }
     const blob = await res.blob();
     const key = cacheKey(larp, request.live);
