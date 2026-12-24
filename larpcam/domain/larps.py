@@ -15,6 +15,10 @@ BLENDING, second only to keeping their true complexion: re-photograph the subjec
 SCALE: natural adult proportions, with the subject at the correct size for everything around them.
 THE FINISH: real skin texture, ordinary creases, faint noise and mild phone JPEG compression. It should look boring and believable."""
 
+SELFIE = SNAPSHOT.replace(
+    "from the standard 1x main camera, 26mm equivalent, handheld", "from the front camera, 23mm equivalent, held at arm's length"
+)
+
 LARPS = {
     "friend-shot": {
         "tab": "Brag", "name": "Someone else took this",
@@ -48,10 +52,11 @@ THE SHOT: horizontal landscape composition, eye level, about 35mm, flat overhead
     "business-class": {
         "tab": "Delulu", "name": "Business class, obviously",
         "blurb": "Working from 38,000 feet",
-        "prompt": """Turn this into a photo of the subject in a business class seat on a long-haul flight.
-THE SUBJECT: waist up in a wide, dark grey reclining seat, one arm on the armrest, glancing up from an open laptop with a relaxed half smile, as if they had not noticed the camera.
-THE SCENE: an unbranded cabin with a beige privacy divider, a small reading lamp and an oval window with cloud outside. On the side table are a glass of sparkling water, a dish of warm nuts, a folded blanket and headphones. The laptop screen faces away from the camera. Soft daylight from the window mixes with dim cabin light.
-THE SHOT: vertical, taken from the aisle by a cabin crew member who has done this many times today.""" + SNAPSHOT,
+        "prompt": """Turn this into a selfie the subject took of themselves in Emirates business class on an Airbus A380, pretending it is just another Tuesday.
+THE SELFIE: taken by the subject with the front camera of their own phone, held at arm's length, slightly above eye level. One arm reaches towards the camera and leaves the picture at a bottom corner, with natural arm and shoulder proportions. The phone itself is not visible. Head and shoulders fill a little over a third of the picture, slightly off-centre, so the cabin is easy to see. They look into the lens with a relaxed, faintly smug half smile.
+THE SEAT: the subject sits back in an Emirates A380 business class seat: wide, cream leather, with a stitched headrest, glossy walnut-style wood trim, champagne-gold edging and a large seat-back screen showing a simple flight map. Beside them is the seat's own small minibar with a few drinks, and on the side console a glass of champagne and a small dish of warm nuts.
+THE CABIN: behind them are more cream and wood business class pods, a row of oval windows with bright cloud outside and soft, warm cabin light. Further down the aisle stands one fictional cabin crew member in the Emirates uniform: beige suit, red hat and a white scarf draped from the hat. One small gold Emirates logo is on the cabin wall, correctly spelled and shaped. No other text or logos.
+THE SHOT: vertical, with a slight tilt and the mild wide-angle look of a real selfie, but without distorting their face.""" + SELFIE,
     },
     "marathon": {
         "tab": "Delulu", "name": "Just ran a marathon",

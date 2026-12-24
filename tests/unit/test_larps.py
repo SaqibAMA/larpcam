@@ -22,3 +22,8 @@ def test_every_larp_protects_complexion(larp_id):
 @pytest.mark.parametrize("larp_id", LARPS)
 def test_every_larp_has_an_icon(larp_id):
     assert (Path(__file__).parents[2] / "static" / "icons" / f"{larp_id}.svg").exists()
+
+
+def test_business_class_is_a_selfie():
+    prompt = build_prompt("business-class")
+    assert "from the front camera" in prompt and "main camera" not in prompt
