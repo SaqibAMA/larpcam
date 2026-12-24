@@ -11,8 +11,10 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
+from starlette.middleware.sessions import SessionMiddleware
 from starlette.formparsers import MultiPartParser
 
+import auth
 import imagegen
 from larps import LARPS, build_prompt
 
@@ -25,7 +27,7 @@ MAX_ASPECT = 3
 SEND_SIDE = 1024
 PAPER_ALLOWED = os.getenv("LARP_MODE", "debug") != "live"
 STATIC = Path(__file__).parent / "static"
-PER_IP_DAILY = int(os.getenv("PER_IP_DAILY", "10"))
+PER_USER_DAILY = int(os.getenv("PER_USER_DAILY", "10"))
 TOTAL_DAILY = int(os.getenv("TOTAL_DAILY", "200"))
 
 TOO_BIG = "That photo is too big. Try a smaller one."
@@ -51,9 +53,12 @@ SECURITY_HEADERS = {
 
 log = logging.getLogger("uvicorn.error")
 app = FastAPI(title="LARP Cam", docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(auth.router)
 
 
 def refusal(request: Request) -> JSONResponse | None:
+    if request.url.path.startswith("/api") and not request.session.get("user"):
+        return JSONResponse({"detail": "Sign in to keep larping."}, 401)
     if request.method != "POST":
         return None
     if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
@@ -71,29 +76,26 @@ async def secure(request: Request, call_next):
     return response
 
 
+# Added after `secure` so that it runs first and the session is ready to check.
+app.add_middleware(SessionMiddleware, **auth.SESSION)
+
+
 # ponytail: in-memory, so each server instance counts separately and forgets on restart. Use Redis for a hard cap.
 usage: Counter = Counter()
 usage_day = date.today()
 
 
-def client_ip(request: Request) -> str:
-    # Vercel overwrites this header, so it is only trustworthy there.
-    if os.getenv("VERCEL"):
-        return request.headers.get("x-forwarded-for", "unknown")
-    return request.client.host
-
-
-def spend_credit(ip: str) -> None:
+def spend_credit(user: str) -> None:
     global usage_day
     if usage_day != date.today():
         usage.clear()
         usage_day = date.today()
     if usage["total"] >= TOTAL_DAILY:
         raise HTTPException(429, "LARP Cam is all larped out today. Come back tomorrow.")
-    if usage[f"ip:{ip}"] >= PER_IP_DAILY:
+    if usage[f"user:{user}"] >= PER_USER_DAILY:
         raise HTTPException(429, "That's your larps for today. Touch grass, come back tomorrow.")
     usage["total"] += 1
-    usage[f"ip:{ip}"] += 1
+    usage[f"user:{user}"] += 1
 
 
 def to_jpeg(img: Image.Image) -> bytes:
@@ -148,7 +150,7 @@ async def larp(
     live = live or not PAPER_ALLOWED
     clean = await run_in_threadpool(clean_photo, photo)
     if live:
-        spend_credit(client_ip(request))
+        spend_credit(request.session["user"])
     try:
         result = await imagegen.edit(clean, build_prompt(larp_id, twist.strip()), live)
     except imagegen.Rejected:

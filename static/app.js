@@ -93,7 +93,7 @@ async function shrink(file) {
 }
 
 async function setPhoto(file, source) {
-  if (!file || busy) return;
+  if (!file || busy || document.body.classList.contains("signed-out")) return;
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return fail("That's not a JPG, PNG or WebP.");
   if (file.size > 20 * 1024 * 1024) return fail("That photo is over 20 MB. Try a smaller one.");
   let small;
@@ -213,6 +213,7 @@ async function make(larp) {
     track("larp_generated", { ...params, seconds: Math.round((performance.now() - started) / 1000) });
   } catch (err) {
     if (previous) showResult(previous); else showOriginal();
+    if (err.status === 401) showSignIn();
     fail(err.status ? err.message : "Lost connection. Try again.");
     track("larp_failed", { ...params, status: err.status || 0 });
   } finally {
@@ -346,7 +347,25 @@ store("readonly", larps => larps.getAll()).then(entries => {
   showHistoryButton();
 }).catch(() => {});
 
-fetch("/api/config").then(r => r.json()).then(config => {
+function showSignIn() {
+  document.body.className = "home signed-out";
+}
+
+$("signout").onclick = async () => {
+  await fetch("/auth/logout", { method: "POST" });
+  showSignIn();
+};
+
+if (new URLSearchParams(location.search).get("signin") === "failed") {
+  fail("Sign-in didn't work. Give it another go.");
+  history.replaceState(null, "", "/");
+}
+
+fetch("/api/config").then(async res => {
+  if (res.status === 401) return showSignIn();
+  if (!res.ok) throw new Error(res.status);
+  const config = await res.json();
+  document.body.classList.remove("checking");
   larps = config.larps;
   paperAllowed = config.paperAllowed;
   $("mode").hidden = !paperAllowed;
@@ -359,4 +378,4 @@ fetch("/api/config").then(r => r.json()).then(config => {
   document.head.append(s);
   gtag("js", new Date());
   gtag("config", config.gaId);
-}).catch(() => fail("Couldn't load the larps. Refresh the page."));
+}).catch(() => fail("Couldn't load LARP Cam. Refresh the page."));

@@ -1,5 +1,8 @@
+import base64
 import io
+import json
 
+import itsdangerous
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -7,6 +10,14 @@ from PIL import Image
 import imagegen
 import larps
 import main
+
+
+def client(user="user-1", secret="test"):
+    c = TestClient(main.app)
+    if user:
+        session = base64.b64encode(json.dumps({"user": user}).encode())
+        c.cookies.set("session", itsdangerous.TimestampSigner(secret).sign(session).decode())
+    return c
 
 
 def photo(size=(600, 400), **save):
@@ -30,7 +41,7 @@ def sent(monkeypatch):
 
 
 def post(raw=None, **data):
-    return TestClient(main.app).post(
+    return client().post(
         "/api/larp", files={"photo": raw or photo()}, data={"larp_id": "speaker", "consent": "true", "live": "true", **data}
     )
 
@@ -61,7 +72,7 @@ def test_bad_requests_never_reach_the_provider(sent, raw, data):
 
 
 def test_daily_limits(sent, monkeypatch):
-    monkeypatch.setattr(main, "PER_IP_DAILY", 1)
+    monkeypatch.setattr(main, "PER_USER_DAILY", 1)
     assert [post().status_code, post().status_code] == [200, 429]
     main.usage.clear()
     monkeypatch.setattr(main, "TOTAL_DAILY", 0)
@@ -115,23 +126,9 @@ def test_every_larp_protects_complexion(larp_id):
     assert "never change anyone's complexion, ethnicity or facial features" in main.build_prompt(larp_id)
 
 
-def test_forwarded_ip_is_only_trusted_on_vercel(sent, monkeypatch):
-    def send(ip):
-        return TestClient(main.app).post(
-            "/api/larp", files={"photo": photo()}, headers={"x-forwarded-for": ip},
-            data={"larp_id": "speaker", "consent": "true", "live": "true"},
-        ).status_code
-
-    monkeypatch.setattr(main, "PER_IP_DAILY", 1)
-    assert [send("1.1.1.1"), send("2.2.2.2")] == [200, 429]
-    main.usage.clear()
-    monkeypatch.setenv("VERCEL", "1")
-    assert [send("1.1.1.1"), send("2.2.2.2"), send("1.1.1.1")] == [200, 200, 429]
-
-
 @pytest.mark.parametrize("path", ["/", "/app.js", "/api/config", "/missing"])
 def test_security_headers_are_on_every_response(path):
-    headers = TestClient(main.app).get(path).headers
+    headers = client().get(path).headers
     assert "frame-ancestors 'none'" in headers["content-security-policy"]
     assert "unsafe" not in headers["content-security-policy"]
     assert headers["x-content-type-options"] == "nosniff"
@@ -139,7 +136,7 @@ def test_security_headers_are_on_every_response(path):
 
 @pytest.mark.parametrize("site, status", [("cross-site", 403), ("same-site", 403), ("same-origin", 200)])
 def test_other_websites_cannot_spend_our_credits(sent, site, status):
-    r = TestClient(main.app).post(
+    r = client().post(
         "/api/larp", files={"photo": photo()}, headers={"sec-fetch-site": site},
         data={"larp_id": "speaker", "consent": "true", "live": "true"},
     )
@@ -154,4 +151,4 @@ def test_oversized_upload_is_refused(sent):
 
 @pytest.mark.parametrize("path", ["/main.py", "/.env", "/..%2f.env", "/%2e%2e/main.py", "/docs", "/openapi.json"])
 def test_source_and_secrets_are_not_served(path):
-    assert TestClient(main.app).get(path).status_code == 404
+    assert client().get(path).status_code == 404

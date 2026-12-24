@@ -7,23 +7,37 @@ uv run --env-file .env uvicorn main:app --reload
 uv run pytest
 ```
 
-Open http://localhost:8000. To use it from a phone on the same Wi-Fi, add `--host 0.0.0.0`
-and open `http://<your Mac's IP>:8000`.
+Open http://localhost:8000. Google sign-in needs `localhost` or an
+https domain, so use the deployed site to test on a phone.
 
 ## Settings (`.env`)
 
 | Variable | Default | |
 |---|---|---|
 | `OPENAI_API_KEY` | required | |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | required | From Google Cloud, see below |
+| `SESSION_SECRET` | required | Signs the login cookie: `openssl rand -hex 32` |
+| `BASE_URL` | required | `http://localhost:8000` locally, the public URL when deployed |
 | `LARP_MODE` | `debug` | `debug` shows a Paper/Live switch. **Set `live` when you launch**: hides it, every larp is real |
 | `GA_MEASUREMENT_ID` | off | GA4 ID, `G-XXXXXXX` |
 | `IMAGE_PROVIDER` | `openai` | A key in `PROVIDERS` |
 | `IMAGE_MODEL` | `gpt-image-2.6-flare` | `gpt-image-2.6-sunburst` for more detail |
 | `IMAGE_QUALITY` | `low` | `low` to `max` |
-| `PER_IP_DAILY` | `10` | Larps per visitor per day |
+| `PER_USER_DAILY` | `10` | Larps per signed-in user per day |
 | `TOTAL_DAILY` | `200` | Spend cap: larps per day across everyone |
 
 **Paper** returns a dummy image for free and skips the daily limits. **Live** calls the image model and costs money.
+
+## Google sign-in
+
+Create an OAuth client (type: Web application) in Google Cloud with these redirect URIs:
+
+- `http://localhost:8000/auth/callback`
+- `https://larpcam-three.vercel.app/auth/callback`
+
+Every route under `/api` returns 401 without a valid session, including any added later. The backend checks
+the signature, issuer, audience, expiry and nonce of Google's token, then sets a signed 7-day cookie holding
+only the Google user ID. Only the `openid` scope is requested, so Google never sends a name or email.
 
 ## Changing things
 
@@ -32,9 +46,9 @@ and open `http://<your Mac's IP>:8000`.
 
 ## Deploying
 
-Deploy with `vercel deploy --prod --scope saqib-1406s-projects`. `OPENAI_API_KEY` and `LARP_MODE=live` are set in the Vercel project.
+Deploy with `vercel deploy --prod --scope saqib-1406s-projects`. All settings live in the Vercel project.
 
-Vercel can run several copies of the app, and each counts `PER_IP_DAILY` and `TOTAL_DAILY` on its own.
+Vercel can run several copies of the app, and each counts `PER_USER_DAILY` and `TOTAL_DAILY` on its own.
 Treat them as a soft limit and set a monthly budget in OpenAI as the hard one. Vercel caps requests and
 responses at 4.5 MB, so keep generated images below that.
 

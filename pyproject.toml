@@ -5,7 +5,9 @@ description = "Upload a selfie, pick a larp"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "authlib>=1.10.0",
     "fastapi>=0.168.4",
+    "itsdangerous>=2.2.0",
     "openai>=3.76.1",
     "pillow>=13.0.0",
     "python-multipart>=0.0.37",
