@@ -32,7 +32,7 @@ https domain, so use the deployed site to test on a phone.
 Create an OAuth client (type: Web application) in Google Cloud with these redirect URIs:
 
 - `http://localhost:8000/auth/callback`
-- `https://larpcam-three.vercel.app/auth/callback`
+- `https://larpcam.saqibali.com/auth/callback`
 
 Every route under `/api` returns 401 without a valid session, including any added later. The backend checks
 the signature, issuer, audience, expiry and nonce of Google's token, then sets a signed 7-day cookie holding
