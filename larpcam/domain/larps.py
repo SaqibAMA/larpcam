@@ -30,10 +30,10 @@ LARPS = {
         "tab": "Brag", "name": "Coding in a cafe",
         "blurb": "One flat white, six hours",
         "prompt": """Turn this into an ordinary phone snapshot of the subject coding alone in a neighbourhood cafe, taken by a friend who was told to make it look like they had not noticed.
-THE SUBJECT: seated at a small wooden table, seen from the waist up at a three-quarter angle, both hands on the keyboard of an open laptop. They look just past the screen with a calm, slightly furrowed, deep-in-thought expression, as if solving something important. Over-ear headphones rest around their neck and do not hide their face.
-THE LAPTOP: a plain, unbranded grey laptop turned partly towards the camera, so a slice of the screen shows a dark code editor with short, indented lines in a few muted colours. The code is too small and soft to read. No logos or stickers.
-THE SCENE: a flat white with untouched latte art, a half-eaten croissant on a small plate, a notebook with a pen lying across it and a phone face down. Behind them are a worn brick wall, a shelf of plants, a wooden counter with an espresso machine and one other customer who is clearly waiting for the table. Soft, slightly grey window light from one side.
-THE SHOT: vertical, at seated eye level from the next table, about a metre and a half away.""" + SNAPSHOT,
+THE SUBJECT: seated at a small wooden table, seen from the waist up at a three-quarter angle, both hands on the keyboard of an open MacBook Pro. They look just past the screen with a calm, slightly furrowed, deep-in-thought expression, as if solving something important. Over-ear headphones rest around their neck and do not hide their face.
+THE LAPTOP: unmistakably an Apple MacBook Pro in space grey aluminium: thin, flat lid with rounded corners and a single polished Apple logo centred on it. It is open at a natural angle with the back of the lid turned partly towards the camera, so the whole logo is visible, sharp, correctly shaped and the right way up. The lid sits low enough that it never covers their face. The screen faces them and is not visible. The Apple logo is the only logo in the picture, and there are no stickers.
+THE SCENE: a flat white with untouched latte art, a half-eaten croissant on a small plate, a phone face down, and an open notebook with a quick pen sketch of boxes joined by arrows, like a software diagram, with no readable words. Behind them are a worn brick wall, a shelf of plants, a wooden counter with an espresso machine and one other customer who is clearly waiting for the table. Soft, slightly grey window light from one side.
+THE SHOT: vertical, at seated eye level from across the next table, about a metre and a half away.""" + SNAPSHOT,
     },
     "speaker": {
         "tab": "Delulu", "name": "Guest speaker",
