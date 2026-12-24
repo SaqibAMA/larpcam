@@ -62,14 +62,13 @@ THE SEAT: the subject sits back in an Emirates A380 business class seat: wide, c
 THE CABIN: behind them are more cream and wood business class pods, a row of oval windows with bright cloud outside and soft, warm cabin light. Further down the aisle stands one fictional cabin crew member in the Emirates uniform: beige suit, red hat and a white scarf draped from the hat. One small gold Emirates logo is on the cabin wall, correctly spelled and shaped. No other text or logos.
 THE SHOT: vertical, with a slight tilt and the mild wide-angle look of a real selfie, but without distorting their face.""",
     },
-    "baddie": {
-        "tab": "Delulu", "name": "With a baddie",
-        "blurb": "We met through friends",
-        "prompt": """Turn this into a photo of the subject on a dinner date at a stylish rooftop restaurant, taken by a waiter on the subject's phone.
-THE DATE: add one fictional woman in her late twenties, clearly an adult, of mixed white and East Asian heritage. She is strikingly good-looking and effortlessly stylish: long dark glossy hair, polished natural-looking make-up, small gold hoops and an elegant black satin evening dress with a tailored blazer over her shoulders. She has real skin texture and an individual face, not a model's or a filter's, and resembles no real person.
-THE POSE: they sit side by side on a banquette, seen from the waist up, close together with their shoulders touching and her hand resting lightly on the subject's forearm. She smiles confidently at the camera. The subject smiles too, trying very hard to look as if this is normal. Warm and classy, not sexual. The heritage and features described above belong only to her, so the subject's own complexion, face and build stay exactly as in the original photo.
-THE SCENE: a small table with two cocktails, shared plates, a candle and a folded napkin. Behind them are other diners, a glass balcony and a city skyline at dusk. Warm, even light from nearby lamps, bright enough to see both faces clearly.
-THE SHOT: vertical, from across the table at seated eye level, about a metre and a half away, slightly tilted.""",
+    "giving-back": {
+        "tab": "Delulu", "name": "Giving back",
+        "blurb": "One tree, five photographers",
+        "prompt": """Turn this into a photo of the subject at a corporate volunteering day, planting one very small tree for the cameras.
+THE SUBJECT: crouching beside a tiny sapling in a public park, seen from the knees up, holding a spotless, clearly unused spade. They smile warmly at the camera instead of looking at the tree. Their clothes are perfectly clean.
+THE SCENE: patchy grass, a small mound of soil and a watering can. Just behind them, five colleagues in matching plain green T-shirts all point their phones at the subject, and nobody else is planting anything. One real gardener in worn work clothes stands further back, leaning on a rake and looking tired. Flat, overcast daylight.
+THE SHOT: horizontal, from a low, crouching height about two metres away, with the ring of colleagues clearly visible.""",
     },
     "yc-sign": {
         "tab": "Outrageous", "name": "Got into YC",
@@ -93,13 +92,14 @@ THE SUBJECT: waist up, just right of centre, holding a small clear glass trophy 
 THE SCENE: a low carpeted stage with a plain dark blue curtain, a wooden lectern with a gooseneck microphone, and the edge of a round table with a white cloth, half-empty water glasses and a bread basket. Two guests clap politely and one is looking at their phone. The trophy and lectern are blank. Warm, dull ceiling lights.
 THE SHOT: horizontal, taken by a colleague from a nearby table.""",
     },
-    "giving-back": {
-        "tab": "Outrageous", "name": "Giving back",
-        "blurb": "One tree, five photographers",
-        "prompt": """Turn this into a photo of the subject at a corporate volunteering day, planting one very small tree for the cameras.
-THE SUBJECT: crouching beside a tiny sapling in a public park, seen from the knees up, holding a spotless, clearly unused spade. They smile warmly at the camera instead of looking at the tree. Their clothes are perfectly clean.
-THE SCENE: patchy grass, a small mound of soil and a watering can. Just behind them, five colleagues in matching plain green T-shirts all point their phones at the subject, and nobody else is planting anything. One real gardener in worn work clothes stands further back, leaning on a rake and looking tired. Flat, overcast daylight.
-THE SHOT: horizontal, from a low, crouching height about two metres away, with the ring of colleagues clearly visible.""",
+    "baddie": {
+        "tab": "Outrageous", "name": "With a baddie",
+        "blurb": "We met through friends",
+        "prompt": """Turn this into a photo of the subject on a dinner date at a stylish rooftop restaurant, taken by a waiter on the subject's phone.
+THE DATE: add one fictional Wasian woman in her late twenties, clearly an adult: half white, half East Asian, and her face clearly shows both sides of that mixed heritage. She is strikingly good-looking and effortlessly stylish: long dark glossy hair, polished natural-looking make-up, small gold hoops and an elegant black satin evening dress with a tailored blazer over her shoulders. She has real skin texture and an individual face, not a model's or a filter's, and resembles no real person.
+THE POSE: they sit side by side on a banquette, seen from the waist up, close together with their shoulders touching and her hand resting lightly on the subject's forearm. She smiles confidently at the camera. The subject smiles too, trying very hard to look as if this is normal. Warm and classy, not sexual. The heritage and features described above belong only to her, so the subject's own complexion, face and build stay exactly as in the original photo.
+THE SCENE: a small table with two cocktails, shared plates, a candle and a folded napkin. Behind them are other diners, a glass balcony and a city skyline at dusk. Warm, even light from nearby lamps, bright enough to see both faces clearly.
+THE SHOT: vertical, from across the table at seated eye level, about a metre and a half away, slightly tilted.""",
     },
     "surprise": {
         "tab": "", "name": "Surprise me",
