@@ -14,7 +14,7 @@ def events(monkeypatch):
 
     seen = []
 
-    async def record(user, event, larp=None, live=None):
+    async def record(user, event, larp=None, live=None, model=None, seconds=None):
         seen.append((user["email"], event, larp, live))
 
     monkeypatch.setattr(audit, "record", record)

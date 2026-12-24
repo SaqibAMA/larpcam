@@ -11,12 +11,15 @@ class Rejected(Exception):
     """The provider refused the photo or prompt on content grounds."""
 
 
+MODEL = os.getenv("IMAGE_MODEL", "gpt-image-2.6-flare")
+
+
 async def openai_edit(photo: bytes, prompt: str) -> bytes:
     # Two attempts must finish inside Vercel's 300-second function limit.
     async with AsyncOpenAI(timeout=140, max_retries=1) as client:
         try:
             result = await client.images.edit(
-                model=os.getenv("IMAGE_MODEL", "gpt-image-2.6-flare"),
+                model=MODEL,
                 image=("photo.jpg", photo, "image/jpeg"),
                 prompt=prompt,
                 size="auto",

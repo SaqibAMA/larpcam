@@ -1,6 +1,7 @@
 import io
 import logging
 import os
+import time
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -151,16 +152,22 @@ async def larp(
     clean = await run_in_threadpool(clean_photo, photo)
     if live:
         spend_credit(request.session["user"])
+    started = time.monotonic()
+
+    async def record(event: str) -> None:
+        model = imagegen.MODEL if live else None
+        await audit.record(request.session, event, larp_id, live, model, round(time.monotonic() - started, 1))
+
     try:
         result = await imagegen.edit(clean, build_prompt(larp_id, twist.strip()), live)
     except imagegen.Rejected:
-        await audit.record(request.session, "larp_refused", larp_id, live)
+        await record("larp_refused")
         raise HTTPException(422, "The AI refused that one. Try another photo or a tamer twist.")
     except Exception:
         log.exception("image generation failed")
-        await audit.record(request.session, "larp_failed", larp_id, live)
+        await record("larp_failed")
         raise HTTPException(502, "The larp machine jammed. Give it another go.")
-    await audit.record(request.session, "larp_made", larp_id, live)
+    await record("larp_made")
     return Response(result, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 

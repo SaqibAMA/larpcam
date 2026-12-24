@@ -39,12 +39,17 @@ Every route under `/api` returns 401 without a valid session, including any adde
 the signature, issuer, audience, expiry and nonce of Google's token, then sets a signed 7-day cookie holding
 the Google user ID, name and email.
 
-## Audit log
+## Users and activity
 
-Sign-ins, sign-outs and larps (made, refused, failed) go to the `audit` table in Neon, never photos or twists.
-Rows older than 90 days are deleted at the next sign-in. If the database is down the app keeps working, the event
-is lost, and `audit write failed` appears in the Vercel logs. To set up, create the `larpcam_app` role, then run
-`schema.sql` as the owner. That role can add rows but can't read names or emails.
+Stored in Neon, never photos or twists. Open these in Neon's table view:
+
+- `user_stats`: one row per user, with sign-ins, larps made and favourite larp
+- `generations`: who made which larp, when, the result, the model and how long it took
+- `users` and `events`: the tables behind them. `events` also has sign-ins and sign-outs
+
+Users not seen for 90 days are deleted with all their events, at the next sign-in by anyone. If the database is
+down the app keeps working, the event is lost, and `audit write failed` appears in the Vercel logs. To set up,
+create the `larpcam_app` role, then run `schema.sql` as the owner. That role can write but can't read names or emails.
 
 ## Changing things
 
