@@ -31,4 +31,9 @@ def test_every_larp_but_the_magazine_cover_looks_like_an_iphone_photo(larp_id):
 
 def test_business_class_is_a_selfie():
     prompt = build_prompt("business-class")
-    assert "from the front camera" in prompt and "main camera" not in prompt
+    assert "from the front camera" in prompt and "main camera" not in prompt and "NOT A SELFIE" not in prompt
+
+
+@pytest.mark.parametrize("larp_id", LARPS.keys() - {"business-class", "surprise"})
+def test_other_larps_drop_the_selfie_pose(larp_id):
+    assert "NOT A SELFIE" in build_prompt(larp_id)

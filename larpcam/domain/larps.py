@@ -9,13 +9,18 @@ Anyone you add is a fictional, fully clothed adult who does not resemble any pub
 
 The edit: """
 
-SNAPSHOT = """
+PHONE_LOOK = """
 THE LOOK: a plain, unedited iPhone photo from the standard 1x main camera, 26mm equivalent, handheld and slightly off-centre. Deep depth of field with no portrait mode and no bokeh. Low-contrast available light and neutral white balance, with no rim light, glow, studio lighting or dramatic colour grade.
 BLENDING, second only to keeping their true complexion: re-photograph the subject inside this scene as one single exposure, never a cutout placed on a background. Discard the original photo's lighting, sharpness and lens perspective. Light direction, shadow softness, white balance, sharpness and image noise match across the person and the scene, with soft contact shadows wherever they touch something and natural, slightly soft edges on hair and clothing.
 SCALE: natural adult proportions, with the subject at the correct size for everything around them.
 THE FINISH: real skin texture, ordinary creases, faint noise and mild phone JPEG compression. It should look boring and believable."""
 
-SELFIE = SNAPSHOT.replace(
+NOT_A_SELFIE = """
+NOT A SELFIE: the original is probably a selfie, and the result must show no trace of that. Someone else holds the camera, a few steps away. Use the original only to learn who the person is and what they wear, never for their pose, arm position, head angle, crop or lens. Neither arm reaches towards the camera or runs out of the bottom corners of the picture: both arms and hands do what this scene describes, with both shoulders level and relaxed. Undo the wide-angle selfie distortion, so the nose, forehead and nearest shoulder are no longer enlarged and the head is in normal proportion to the body. Turn the head and body naturally for the new camera position, while the face stays unmistakably the same person."""
+
+SNAPSHOT = PHONE_LOOK + NOT_A_SELFIE
+
+SELFIE = PHONE_LOOK.replace(
     "from the standard 1x main camera, 26mm equivalent, handheld", "from the front camera, 23mm equivalent, held at arm's length"
 )
 
@@ -28,11 +33,12 @@ LARPS = {
     "courtside": {
         "tab": "Brag", "name": "Courtside seats",
         "blurb": "A friend had a spare",
-        "prompt": """Turn this into a photo of the subject in courtside seats at a big professional basketball game, taken by the friend sitting next to them.
-THE SUBJECT: seated in a front-row chair right at the edge of the court, visible from the knees up, leaning back with one ankle on the other knee and a drink in a plain cup in one hand. They have turned to the camera with an easy, unbothered half smile, as if they do this every week.
-THE GAME: a few metres behind them, fictional players in plain red and plain white kit with numbers but no names or team logos are mid-play, one driving towards the basket. They are caught naturally, with slight motion blur on the fastest arm or leg only.
-THE ARENA: glossy hardwood with painted lines, the hoop and padded post at one side, a packed crowd rising into the dark and bright overhead arena lights. The people in the next seats watch the game, not the subject. No readable adverts or scoreboard text.
-THE SHOT: horizontal, from the neighbouring seat at seated eye level, about a metre and a half away, slightly tilted. The bright court is a little overexposed, as phones do in arenas, but the subject's face is well lit by it.""",
+        "prompt": """Turn this into a photo of the subject in courtside seats at a big professional basketball game, taken by a friend sitting two seats further along the same row.
+THE SUBJECT: sitting in a single front row of black padded folding chairs right at the edge of the court, seen from the shins up so their whole seated body is in the picture. Their body and knees face the court, in three-quarter view. They lean back with one ankle resting on the other knee. The hand nearer the camera holds a plain cup on their thigh and the other hand rests on their raised shin. Only their head is turned towards the camera, mid-conversation, with an easy, unbothered half smile, as if a friend just said their name.
+THE GAME: fictional players in plain red and plain white kit, with numbers but no names or team logos, are mid-play on the court several metres away. They are caught naturally, with slight motion blur on the fastest arm or leg only.
+THE ARENA: nothing but polished hardwood and a painted sideline in front of the subject's shoes, with no seats or people between them and the court. The hoop and padded post are at the far side. Beyond the subject, the next people in the same row sit in profile watching the game. A packed crowd rises into the dark behind the court. No readable adverts or scoreboard text.
+THE LIGHT: hard white arena light from high above, so the subject has the same soft shadows under their brow, nose and chin as everyone around them, with a little warm bounce from the hardwood. Their face is lit by the arena, not by the original photo.
+THE SHOT: horizontal, at seated eye level from about two metres away, slightly tilted. The seated subject fills about two thirds of the height of the picture, clearly the focus but not a close-up.""",
     },
     "cafe-coding": {
         "tab": "Brag", "name": "Coding in a cafe",
@@ -86,7 +92,7 @@ BLENDING, second only to keeping their true complexion: do not cut the person ou
 THE FINISH: plain and unretouched, with real skin texture, ordinary creases in clothing, faint sensor noise and mild phone JPEG compression. It should look boring and completely believable, like one of twenty near-identical photos in someone's camera roll.""",
     },
     "forbes": {
-        "tab": "Outrageous", "name": "Forbes 30 under 30", "look": "",
+        "tab": "Outrageous", "name": "Forbes 30 under 30", "look": NOT_A_SELFIE,
         "blurb": "Please, no autographs",
         "prompt": """Turn this into the front cover of Forbes magazine's 30 Under 30 issue, starring the subject.
 THE FORMAT: the picture is the flat cover artwork itself, vertical and filling the whole image edge to edge. It is not a photo of a magazine: no table, hands, page edges, spine, shadow, mockup or background around it.
