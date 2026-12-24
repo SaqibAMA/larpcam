@@ -1,0 +1,362 @@
+const $ = id => document.getElementById(id);
+const JOKES = ["Hiring your friends…", "Deleting the selfie arm…", "Finding your light…", "Bribing the photographer…", "Inventing a social life…", "Making it look accidental…"];
+
+let photo, photoUrl, current, tab, busy = false, larpCount = 0, larps = [], paperAllowed = false;
+const results = new Map();
+
+const isLive = () => !paperAllowed || document.querySelector("[name=mode]:checked").value === "live";
+const cacheKey = (larp, live = isLive()) => `${live ? "live" : "paper"}:${larp.id}`;
+const twist = () => $("twist").value.trim();
+
+window.dataLayer = [];
+function gtag() { dataLayer.push(arguments); }
+const track = (name, params = {}) => gtag("event", name, { mode: isLive() ? "live" : "paper", ...params });
+const larpInfo = larp => ({ larp_id: larp.id, larp_tab: larp.tab });
+
+let errorTimer;
+function fail(message) {
+  clearTimeout(errorTimer);
+  $("error").textContent = message;
+  $("error").hidden = !message;
+  if (message) errorTimer = setTimeout(() => fail(""), 6000);
+}
+
+function press(id) {
+  for (const tile of $("strip").children) {
+    tile.setAttribute("aria-pressed", tile.dataset.id === id);
+  }
+}
+
+function setComparing(on) {
+  $("mark").hidden = on;
+  $("shown").src = on ? photoUrl : results.get(cacheKey(current)).url;
+  $("shown").alt = on ? "Your photo" : `Your larp: ${current.name}`;
+  $("compare").textContent = on ? "See larp" : "See original";
+}
+
+function showOriginal() {
+  current = null;
+  $("shown").src = photoUrl;
+  $("shown").alt = "Your photo";
+  $("actions").hidden = $("compare").hidden = $("mark").hidden = true;
+  $("hint").hidden = false;
+  press();
+}
+
+function showResult(larp) {
+  current = larp;
+  $("save").href = results.get(cacheKey(larp)).fileUrl;
+  setComparing(false);
+  $("actions").hidden = $("compare").hidden = false;
+  $("hint").hidden = true;
+  labelRedo();
+  press(larp.id);
+}
+
+function labelRedo() {
+  const made = current && results.get(cacheKey(current));
+  const fresh = Boolean(made && twist() && twist() !== made.twist);
+  $("redo").lastChild.textContent = fresh ? "New twist" : "Redo";
+  $("redo").classList.toggle("fresh", fresh);
+}
+
+function release(made) {
+  URL.revokeObjectURL(made.url);
+  URL.revokeObjectURL(made.fileUrl);
+}
+
+async function withWatermark(blob) {
+  const logo = $("mark");
+  const [image] = await Promise.all([createImageBitmap(blob), logo.decode()]);
+  const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+  const ctx = canvas.getContext("2d");
+  const side = Math.min(image.width, image.height);
+  const width = side * 0.28, height = width * logo.naturalHeight / logo.naturalWidth, margin = side * 0.03;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, 0, 0);
+  ctx.globalAlpha = getComputedStyle(logo).opacity;
+  ctx.drawImage(logo, image.width - width - margin, image.height - height - margin, width, height);
+  const out = await new Promise(done => canvas.toBlob(done, "image/jpeg", 0.95));
+  return new File([out], "larpcam.jpg", { type: "image/jpeg" });
+}
+
+async function shrink(file) {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, 1024 / Math.max(image.width, image.height));
+  const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(done => canvas.toBlob(done, "image/jpeg", 0.92));
+  if (!blob) throw new Error("Could not encode photo");
+  return blob;
+}
+
+async function setPhoto(file, source) {
+  if (!file || busy) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return fail("That's not a JPG, PNG or WebP.");
+  if (file.size > 20 * 1024 * 1024) return fail("That photo is over 20 MB. Try a smaller one.");
+  let small;
+  try {
+    small = await shrink(file);
+  } catch {
+    return fail("Couldn't read that photo. Try a different one.");
+  }
+  if (busy) return;
+  fail("");
+  URL.revokeObjectURL(photoUrl);
+  for (const made of results.values()) release(made);
+  results.clear();
+  photo = small;
+  photoUrl = URL.createObjectURL(file);
+  document.body.className = "studio";
+  tab = undefined;
+  showOriginal();
+  renderPicker();
+  track("photo_uploaded", { source });
+}
+
+function renderPicker() {
+  const tabs = [...new Set(larps.map(larp => larp.tab).filter(Boolean))];
+  tab ??= tabs[0];
+  $("tabs").replaceChildren(...tabs.map((name, i) => {
+    const button = document.createElement("button");
+    button.className = `c${i + 1}`;
+    button.textContent = name;
+    button.setAttribute("aria-pressed", name === tab);
+    button.onclick = () => {
+      tab = name;
+      renderPicker();
+      $("tabs").children[i].focus();
+      track("tab_opened", { larp_tab: tab });
+    };
+    return button;
+  }));
+  $("strip").replaceChildren(...larps.filter(larp => larp.tab === tab || !larp.tab).map(larp => {
+    const tile = document.createElement("button");
+    tile.className = `tile c${tabs.indexOf(larp.tab) + 1}`;
+    tile.dataset.id = larp.id;
+    tile.innerHTML = `<i aria-hidden="true">${larp.emoji}</i><b>${larp.name}</b>`;
+    tile.onclick = () => pick(larp);
+    return tile;
+  }));
+  press(current?.id);
+}
+
+function pick(larp) {
+  if (results.has(cacheKey(larp))) showResult(larp);
+  else make(larp);
+}
+
+async function saysYes(dialog) {
+  dialog.returnValue = "";
+  dialog.showModal();
+  await new Promise(done => dialog.addEventListener("close", done, { once: true }));
+  return dialog.returnValue === "yes";
+}
+
+async function hasConsent() {
+  if (localStorage.consent !== "yes" && await saysYes($("consent"))) localStorage.consent = "yes";
+  return localStorage.consent === "yes";
+}
+
+function confirmDelete(question) {
+  $("confirm-title").textContent = question;
+  return saysYes($("confirm"));
+}
+
+function setBusy(on) {
+  busy = on;
+  document.body.classList.toggle("busy", on);
+  $("loading").hidden = !on;
+  $("change").hidden = on;
+  for (const id of ["tabs", "strip", "compare", "twist", "mode", "history", "actions"]) $(id).inert = on;
+}
+
+async function make(larp) {
+  if (busy || !await hasConsent()) return;
+  fail("");
+  const previous = current;
+  const request = { twist: twist(), live: isLive() };
+  const params = { ...larpInfo(larp), has_twist: Boolean(request.twist), larp_number: ++larpCount };
+  const body = new FormData();
+  body.append("photo", photo);
+  body.append("larp_id", larp.id);
+  body.append("twist", request.twist);
+  body.append("live", request.live);
+  body.append("consent", true);
+
+  let joke = Math.floor(Math.random() * JOKES.length);
+  const nextJoke = () => { $("joke").textContent = JOKES[joke++ % JOKES.length]; };
+  nextJoke();
+  const jokeTimer = setInterval(nextJoke, 3500);
+  press(larp.id);
+  setBusy(true);
+  $("status").textContent = `Making your larp: ${larp.name}`;
+  const started = performance.now();
+  track("larp_started", params);
+
+  try {
+    const res = await fetch("/api/larp", { method: "POST", body });
+    if (!res.ok) {
+      const detail = (await res.json().catch(() => ({}))).detail;
+      throw Object.assign(new Error(typeof detail === "string" ? detail : "Something broke. Try again."), { status: res.status });
+    }
+    const blob = await res.blob();
+    const key = cacheKey(larp, request.live);
+    const file = await withWatermark(blob);
+    if (results.has(key)) release(results.get(key));
+    results.set(key, { twist: request.twist, url: URL.createObjectURL(blob), file, fileUrl: URL.createObjectURL(file) });
+    remember(larp, request.twist, file);
+    showResult(larp);
+    $("status").textContent = "Your larp is ready";
+    track("larp_generated", { ...params, seconds: Math.round((performance.now() - started) / 1000) });
+  } catch (err) {
+    if (previous) showResult(previous); else showOriginal();
+    fail(err.status ? err.message : "Lost connection. Try again.");
+    track("larp_failed", { ...params, status: err.status || 0 });
+  } finally {
+    clearInterval(jokeTimer);
+    setBusy(false);
+  }
+}
+
+$("file").onchange = e => { setPhoto(e.target.files[0], "picker"); e.target.value = ""; };
+$("shown").onload = () => $("frame").style.setProperty("--ratio", $("shown").naturalWidth / $("shown").naturalHeight);
+$("compare").onclick = () => setComparing($("compare").textContent === "See original");
+for (const link of document.querySelectorAll("[data-privacy]")) link.onclick = () => { $("privacy").showModal(); track("privacy_opened"); };
+$("change").onclick = () => $("file").click();
+document.ondragover = e => { e.preventDefault(); document.body.classList.add("over"); };
+document.ondragleave = e => { if (!e.relatedTarget) document.body.classList.remove("over"); };
+document.ondrop = e => { e.preventDefault(); document.body.classList.remove("over"); setPhoto(e.dataTransfer.files[0], "drop"); };
+$("twist").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+$("twist").oninput = labelRedo;
+$("mode").onchange = () => { if (photo) showOriginal(); };
+$("redo").onclick = () => { track("larp_redo", larpInfo(current)); make(current); };
+$("save").onclick = () => track("larp_saved", larpInfo(current));
+
+let sharing;
+function openShare(file, info) {
+  sharing = { file, info };
+  $("soon").textContent = "";
+  $("native").hidden = !navigator.canShare?.({ files: [file] });
+  $("sheet").showModal();
+  track("share_opened", info);
+}
+$("share").onclick = () => openShare(results.get(cacheKey(current)).file, larpInfo(current));
+$("socials").onclick = e => {
+  const network = e.target.closest("button")?.textContent;
+  if (!network) return;
+  $("soon").textContent = `${network} sharing is coming soon. Download your larp and post it for now.`;
+  track("share_network_clicked", { ...sharing.info, network });
+};
+$("native").onclick = async () => {
+  try {
+    await navigator.share({ files: [sharing.file] });
+    track("larp_shared", sharing.info);
+    $("sheet").close();
+  } catch (err) {
+    if (err.name !== "AbortError") $("soon").textContent = "Couldn't open sharing. Download it instead.";
+  }
+};
+
+const db = new Promise((resolve, reject) => {
+  const open = indexedDB.open("larpcam", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("larps", { keyPath: "id" });
+  open.onsuccess = () => resolve(open.result);
+  open.onerror = () => reject(open.error);
+});
+db.catch(() => {});
+
+async function store(mode, action) {
+  const tx = (await db).transaction("larps", mode);
+  const request = action(tx.objectStore("larps"));
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve(request.result);
+    tx.onerror = tx.onabort = () => reject(tx.error);
+  });
+}
+
+let saved = [], opened;
+const showHistoryButton = () => { $("history").hidden = !saved.length; };
+
+function remember(larp, twist, file) {
+  const entry = { id: Date.now(), larp_id: larp.id, larp_tab: larp.tab, name: larp.name, twist, file };
+  saved.unshift(entry);
+  showHistoryButton();
+  store("readwrite", larps => larps.add(entry)).catch(() => fail("Couldn't save this one to My larps. Download it to keep it."));
+}
+
+function forget(entries, action) {
+  $("gallery-error").hidden = true;
+  store("readwrite", action).then(() => {
+    saved = saved.filter(entry => !entries.includes(entry));
+    showHistoryButton();
+    if (saved.length) showGrid(); else $("gallery").close();
+  }).catch(() => { $("gallery-error").hidden = false; $("gallery").scrollTop = 0; });
+}
+
+let galleryUrls = [];
+function galleryUrl(file) {
+  const url = URL.createObjectURL(file);
+  galleryUrls.push(url);
+  return url;
+}
+
+function showGrid() {
+  $("one-view").hidden = true;
+  $("grid-view").hidden = false;
+  galleryUrls.forEach(url => URL.revokeObjectURL(url));
+  galleryUrls = [];
+  $("grid").replaceChildren(...saved.map(entry => {
+    const button = document.createElement("button");
+    const img = document.createElement("img");
+    img.src = galleryUrl(entry.file);
+    img.alt = entry.name;
+    button.append(img);
+    button.onclick = () => showOne(entry);
+    return button;
+  }));
+}
+
+function showOne(entry) {
+  opened = entry;
+  $("one").src = $("one-save").href = galleryUrl(entry.file);
+  $("one").alt = $("caption").textContent = entry.twist ? `${entry.name}, ${entry.twist}` : entry.name;
+  $("grid-view").hidden = true;
+  $("one-view").hidden = false;
+  $("gallery").scrollTop = 0;
+}
+
+const openedInfo = () => ({ larp_id: opened.larp_id, larp_tab: opened.larp_tab });
+$("history").onclick = () => { $("gallery-error").hidden = true; showGrid(); $("gallery").showModal(); track("history_opened", { larps: saved.length }); };
+$("one-back").onclick = showGrid;
+$("one-share").onclick = () => openShare(opened.file, openedInfo());
+$("one-save").onclick = () => track("larp_saved", openedInfo());
+$("one-delete").onclick = async () => {
+  const entry = opened;
+  if (await confirmDelete("Delete this larp?")) forget([entry], larps => larps.delete(entry.id));
+};
+$("clear").onclick = async () => {
+  if (await confirmDelete("Delete all your larps?")) forget([...saved], larps => larps.clear());
+};
+
+store("readonly", larps => larps.getAll()).then(entries => {
+  saved = [...saved, ...entries.reverse()];
+  showHistoryButton();
+}).catch(() => {});
+
+fetch("/api/config").then(r => r.json()).then(config => {
+  larps = config.larps;
+  paperAllowed = config.paperAllowed;
+  $("mode").hidden = !paperAllowed;
+  if (photo) renderPicker();
+  if (!config.gaId) return;
+  $("ga-note").hidden = false;
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${config.gaId}`;
+  document.head.append(s);
+  gtag("js", new Date());
+  gtag("config", config.gaId);
+}).catch(() => fail("Couldn't load the larps. Refresh the page."));

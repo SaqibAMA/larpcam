@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LARP Cam: turn your selfie into a flex</title>
+<meta name="description" content="Upload a selfie, pick a larp, look like you have a life.">
+<meta name="theme-color" content="#3d1fff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:wght@500;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<header>
+  <h1>LARP<span>CAM</span></h1>
+  <p>Turn your selfie into a flex.</p>
+  <fieldset id="mode" hidden>
+    <legend>Debug mode</legend>
+    <label><input type="radio" name="mode" value="paper" checked>Paper</label>
+    <label><input type="radio" name="mode" value="live">Live $</label>
+  </fieldset>
+  <button id="history" class="btn" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6M12 8v5l3 2"/></svg><span>My larps</span>
+  </button>
+</header>
+
+<main>
+  <label id="drop">
+    <input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+    <span><b>Drop your selfie</b><small>or tap to pick one</small></span>
+  </label>
+  <p id="trust">We never store your photos. Your larps stay in your browser. <button data-privacy>How it works</button></p>
+
+  <section id="studio">
+    <div id="stage">
+      <div id="frame">
+        <img id="shown" alt="">
+        <img id="mark" src="logo.png" alt="" hidden>
+      </div>
+      <button id="compare" class="btn" hidden>See original</button>
+      <button id="change" class="btn">New photo</button>
+      <div id="loading" hidden><i aria-hidden="true">📸</i><h2 id="joke"></h2></div>
+    </div>
+    <p id="hint">Tap a larp. That's it.</p>
+    <div id="actions" hidden>
+      <button id="share" class="btn hot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</button>
+      <a id="save" class="btn hot" download="larpcam.jpg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download</a>
+      <button id="redo" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11A8 8 0 0 0 5.5 7M4 3v5h5M4 13a8 8 0 0 0 14.5 4M20 21v-5h-5"/></svg><span>Redo</span></button>
+    </div>
+    <div id="tabs" role="group" aria-label="Where you would post it"></div>
+    <div id="strip"></div>
+    <input id="twist" maxlength="200" placeholder="Add a twist: everyone in cowboy hats" aria-label="Add a twist (optional)" enterkeyhint="done" autocomplete="off">
+  </section>
+</main>
+
+<p id="error" role="alert" hidden></p>
+<p id="status" class="sr" role="status"></p>
+
+<dialog id="privacy" closedby="any">
+  <form method="dialog">
+    <h2>Your pics, your business</h2>
+    <ul>
+      <li><b>Your larps live in your browser.</b> We have no accounts and no photo database. Delete them any time in My larps.</li>
+      <li><b>Location data never leaves your device.</b> We strip it, and other hidden details, before sending your photo.</li>
+      <li><b>We don't keep a copy.</b> To make a larp, your photo and twist pass through our server to OpenAI, and the result comes straight back.</li>
+      <li><b>OpenAI doesn't train on them.</b> It can keep them for up to 30 days to check for abuse, or longer if something is flagged.</li>
+      <li id="ga-note" hidden><b>We count taps, not faces.</b> Google Analytics sees which buttons get used, never your photos or twists.</li>
+    </ul>
+    <button class="btn hot">Got it</button>
+  </form>
+</dialog>
+
+<dialog id="gallery" closedby="any">
+  <p id="gallery-error" role="alert" hidden>Couldn't delete that. Try again.</p>
+  <div id="grid-view">
+    <h2>My larps</h2>
+    <p><small>Kept only in this browser.</small></p>
+    <div id="grid"></div>
+    <form method="dialog"><button class="btn hot">Close</button></form>
+    <button id="clear" class="btn">Delete all</button>
+  </div>
+  <div id="one-view" hidden>
+    <img id="one" alt="">
+    <p id="caption"></p>
+    <div class="pair">
+      <button id="one-share" class="btn hot">Share</button>
+      <a id="one-save" class="btn hot" download="larpcam.jpg">Download</a>
+      <button id="one-back" class="btn">Back</button>
+      <button id="one-delete" class="btn">Delete</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="confirm" closedby="any" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p>This can't be undone.</p>
+    <button class="btn danger" value="yes">Delete</button>
+    <button class="btn" value="no" autofocus>Keep</button>
+  </form>
+</dialog>
+
+<dialog id="sheet" closedby="any">
+  <form method="dialog">
+    <h2>Share your larp</h2>
+    <div id="socials">
+      <button type="button" class="btn">Instagram</button>
+      <button type="button" class="btn">TikTok</button>
+      <button type="button" class="btn">WhatsApp</button>
+      <button type="button" class="btn">X</button>
+    </div>
+    <p id="soon" role="status"></p>
+    <button id="native" type="button" class="btn hot">Share to an app</button>
+    <button class="btn">Close</button>
+  </form>
+</dialog>
+
+<dialog id="consent">
+  <form method="dialog">
+    <h2>Quick check</h2>
+    <p>Everyone in the photos I upload is 18+ and okay with being larped.</p>
+    <p><small>We send your photo to OpenAI to make the larp. We don't keep a copy. <button type="button" data-privacy>How it works</button></small></p>
+    <button class="btn hot" value="yes">Yep, larp me</button>
+    <button class="btn" value="no">Not now</button>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

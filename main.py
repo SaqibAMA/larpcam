@@ -1,0 +1,121 @@
+import io
+import logging
+import os
+from collections import Counter
+from datetime import date
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, File, Form, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, ImageOps
+from starlette.formparsers import MultiPartParser
+
+import imagegen
+from larps import LARPS, build_prompt
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+# Starlette writes uploads above this size (1 MB by default) to a temp file on disk.
+MultiPartParser.spool_max_size = MAX_UPLOAD_BYTES
+MAX_PIXELS = 50_000_000
+MIN_SIDE = 256
+MAX_ASPECT = 3
+SEND_SIDE = 1024
+PAPER_ALLOWED = os.getenv("LARP_MODE", "debug") != "live"
+STATIC = Path(__file__).parent / "static"
+PER_IP_DAILY = int(os.getenv("PER_IP_DAILY", "10"))
+TOTAL_DAILY = int(os.getenv("TOTAL_DAILY", "200"))
+
+log = logging.getLogger("uvicorn.error")
+app = FastAPI(title="LARP Cam", docs_url=None, redoc_url=None, openapi_url=None)
+
+# ponytail: in-memory, so each server instance counts separately and forgets on restart. Use Redis for a hard cap.
+usage: Counter = Counter()
+usage_day = date.today()
+
+
+def client_ip(request: Request) -> str:
+    # Vercel overwrites this header, so it is only trustworthy there.
+    if os.getenv("VERCEL"):
+        return request.headers.get("x-forwarded-for", "unknown")
+    return request.client.host
+
+
+def spend_credit(ip: str) -> None:
+    global usage_day
+    if usage_day != date.today():
+        usage.clear()
+        usage_day = date.today()
+    if usage["total"] >= TOTAL_DAILY:
+        raise HTTPException(429, "LARP Cam is all larped out today. Come back tomorrow.")
+    if usage[f"ip:{ip}"] >= PER_IP_DAILY:
+        raise HTTPException(429, "That's your larps for today. Touch grass, come back tomorrow.")
+    usage["total"] += 1
+    usage[f"ip:{ip}"] += 1
+
+
+def to_jpeg(img: Image.Image) -> bytes:
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=90)
+    return out.getvalue()
+
+
+def clean_photo(raw: bytes) -> bytes:
+    """Return an upright JPEG, at most SEND_SIDE px a side, with EXIF (including GPS) removed."""
+    try:
+        img = Image.open(io.BytesIO(raw), formats=["JPEG", "PNG", "WEBP"])
+        if img.width * img.height > MAX_PIXELS:
+            raise HTTPException(400, "That photo is enormous. Try one under 50 megapixels.")
+        if min(img.size) < MIN_SIDE:
+            raise HTTPException(400, f"That photo is tiny. It needs to be at least {MIN_SIDE}px on each side.")
+        if max(img.size) > MAX_ASPECT * min(img.size):
+            raise HTTPException(400, "That photo is too long and thin. Crop it and try again.")
+        img = ImageOps.exif_transpose(img).convert("RGB")
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as e:
+        raise HTTPException(400, "Couldn't read that photo. Try a JPG, PNG or WebP.") from e
+    img.thumbnail((SEND_SIDE, SEND_SIDE))
+    clean = Image.new("RGB", img.size)
+    clean.paste(img)
+    return to_jpeg(clean)
+
+
+@app.get("/api/config")
+def config():
+    return {
+        "paperAllowed": PAPER_ALLOWED,
+        "gaId": os.getenv("GA_MEASUREMENT_ID", ""),
+        "larps": [{"id": k, **{f: v[f] for f in ("tab", "emoji", "name", "blurb")}} for k, v in LARPS.items()],
+    }
+
+
+@app.post("/api/larp")
+async def larp(
+    request: Request,
+    photo: Annotated[bytes, File()],
+    larp_id: Annotated[str, Form()],
+    consent: Annotated[bool, Form()] = False,
+    twist: Annotated[str, Form(max_length=200)] = "",
+    live: Annotated[bool, Form()] = False,
+):
+    if not consent:
+        raise HTTPException(400, "Confirm everyone in the photo is 18+ and okay with this first.")
+    if larp_id not in LARPS:
+        raise HTTPException(400, "Unknown larp.")
+    if len(photo) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "That photo is over 20 MB. Try a smaller one.")
+    live = live or not PAPER_ALLOWED
+    clean = await run_in_threadpool(clean_photo, photo)
+    if live:
+        spend_credit(client_ip(request))
+    try:
+        result = await imagegen.edit(clean, build_prompt(larp_id, twist.strip()), live)
+    except imagegen.Rejected:
+        raise HTTPException(422, "The AI refused that one. Try another photo or a tamer twist.")
+    except Exception:
+        log.exception("image generation failed")
+        raise HTTPException(502, "The larp machine jammed. Give it another go.")
+    return Response(result, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+app.mount("/", StaticFiles(directory=STATIC, html=True))

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="48" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="h" d="M14 10a4.5 4.5 0 0 1 9 0V18Q26.5 16 29 19.5 32.5 18 34.5 21 39.5 20 39.5 25V29Q39.5 34 35 36H18L6.5 25.5Q4.5 21.5 8 20 11 19 14 22Z"/>
+    <path id="c" d="M17 35H36V40H17Z"/>
+  </defs>
+  <g fill="#fffdf2" stroke="#fffdf2" stroke-width="8"><use xlink:href="#h"/><use xlink:href="#c"/><use xlink:href="#h" x="3" y="3"/><use xlink:href="#c" x="3" y="3"/></g>
+  <g fill="#0d0826" stroke="#0d0826" stroke-width="5"><use xlink:href="#h"/><use xlink:href="#c"/><use xlink:href="#h" x="3" y="3"/><use xlink:href="#c" x="3" y="3"/></g>
+  <use xlink:href="#h" fill="#ff5cc0"/>
+  <use xlink:href="#c" fill="#dcff1f"/>
+  <path d="M17 35H36M23 18V25M29 20V25M34.5 21.5V25" fill="none" stroke="#0d0826" stroke-width="2.5"/>
+  <path d="M17.5 10V17" stroke="#fffdf2" stroke-width="2.5"/>
+</svg>
