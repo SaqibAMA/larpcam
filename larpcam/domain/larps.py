@@ -25,10 +25,14 @@ LARPS = {
         "blurb": "No more selfie arm",
         "prompt": "Turn this selfie into a photo a friend took from about three metres away. Show the subject from the knees up in a relaxed candid pose with no phone or outstretched arm. Keep the same location and extend the background naturally.",
     },
-    "portrait": {
-        "tab": "Brag", "name": "Paid photo shoot", "look": "",
-        "blurb": "85mm lens, zero effort",
-        "prompt": "Reshoot this as a portrait from a paid professional session. The photographer stands about three metres away at eye level with an 85mm f/2 lens, framing the subject from the waist up in a vertical composition. The subject stands tall with shoulders turned slightly away, face towards the camera, both arms relaxed and a natural, confident expression. No phone, no outstretched arm and no wide-angle selfie distortion. Light the face with soft, directional late-afternoon sun and a gentle rim light on the hair. Keep the eyes sharp and the skin real, with visible pores and texture and no smoothing. Keep the same location recognisable but softly out of focus, and leave out passers-by and clutter. Finish with restrained, true-to-life magazine colour, no HDR and no heavy orange tint.",
+    "courtside": {
+        "tab": "Brag", "name": "Courtside seats",
+        "blurb": "A friend had a spare",
+        "prompt": """Turn this into a photo of the subject in courtside seats at a big professional basketball game, taken by the friend sitting next to them.
+THE SUBJECT: seated in a front-row chair right at the edge of the court, visible from the knees up, leaning back with one ankle on the other knee and a drink in a plain cup in one hand. They have turned to the camera with an easy, unbothered half smile, as if they do this every week.
+THE GAME: a few metres behind them, fictional players in plain red and plain white kit with numbers but no names or team logos are mid-play, one driving towards the basket. They are caught naturally, with slight motion blur on the fastest arm or leg only.
+THE ARENA: glossy hardwood with painted lines, the hoop and padded post at one side, a packed crowd rising into the dark and bright overhead arena lights. The people in the next seats watch the game, not the subject. No readable adverts or scoreboard text.
+THE SHOT: horizontal, from the neighbouring seat at seated eye level, about a metre and a half away, slightly tilted. The bright court is a little overexposed, as phones do in arenas, but the subject's face is well lit by it.""",
     },
     "cafe-coding": {
         "tab": "Brag", "name": "Coding in a cafe",
@@ -58,13 +62,14 @@ THE SEAT: the subject sits back in an Emirates A380 business class seat: wide, c
 THE CABIN: behind them are more cream and wood business class pods, a row of oval windows with bright cloud outside and soft, warm cabin light. Further down the aisle stands one fictional cabin crew member in the Emirates uniform: beige suit, red hat and a white scarf draped from the hat. One small gold Emirates logo is on the cabin wall, correctly spelled and shaped. No other text or logos.
 THE SHOT: vertical, with a slight tilt and the mild wide-angle look of a real selfie, but without distorting their face.""",
     },
-    "marathon": {
-        "tab": "Delulu", "name": "Just ran a marathon",
-        "blurb": "Not even sweating",
-        "prompt": """Turn this into a finish-line photo of the subject after a city marathon, looking suspiciously fresh.
-THE SUBJECT: standing from the thighs up, wearing a plain running T-shirt and running shorts, with a race bib showing only the number 4127, a crinkled silver foil blanket round their shoulders and a finisher's medal on a plain red ribbon, which they hold up to the camera. Their hair is perfect, their clothes are dry and they are completely relaxed.
-THE SCENE: a wide city street with metal crowd barriers, discarded paper cups and a plain finish arch with no text in the distance. Around them real runners are wrecked: one lies flat on the tarmac, one is bent double and one is being helped along by a volunteer. Flat, grey morning light.
-THE SHOT: vertical, taken by a friend leaning over the barrier.""",
+    "baddie": {
+        "tab": "Delulu", "name": "With a baddie",
+        "blurb": "We met through friends",
+        "prompt": """Turn this into a photo of the subject on a dinner date at a stylish rooftop restaurant, taken by a waiter on the subject's phone.
+THE DATE: add one fictional woman in her late twenties, clearly an adult, of mixed white and East Asian heritage. She is strikingly good-looking and effortlessly stylish: long dark glossy hair, polished natural-looking make-up, small gold hoops and an elegant black satin evening dress with a tailored blazer over her shoulders. She has real skin texture and an individual face, not a model's or a filter's, and resembles no real person.
+THE POSE: they sit side by side on a banquette, seen from the waist up, close together with their shoulders touching and her hand resting lightly on the subject's forearm. She smiles confidently at the camera. The subject smiles too, trying very hard to look as if this is normal. Warm and classy, not sexual. The heritage and features described above belong only to her, so the subject's own complexion, face and build stay exactly as in the original photo.
+THE SCENE: a small table with two cocktails, shared plates, a candle and a folded napkin. Behind them are other diners, a glass balcony and a city skyline at dusk. Warm, even light from nearby lamps, bright enough to see both faces clearly.
+THE SHOT: vertical, from across the table at seated eye level, about a metre and a half away, slightly tilted.""",
     },
     "yc-sign": {
         "tab": "Outrageous", "name": "Got into YC",
