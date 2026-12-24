@@ -92,7 +92,7 @@ The GA4 ID is `GA_ID` in `static/app.js`. It only loads over https, so local tes
 
 `share_opened` → `share_network_clicked` (which `network` people want) / `larp_shared`
 
-`tab_opened` shows which tabs people explore. `larp_number` counts larps per visit, so you can see who comes back for another.
+`tab_opened` shows which tabs people explore. Tabs go from small fib to big lie: Soft launch, Hard launch, Delulu. `larp_number` counts larps per visit, so you can see who comes back for another.
 
 `history_opened` counts visits to My larps.
 

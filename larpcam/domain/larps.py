@@ -22,12 +22,46 @@ LARPS = {
         "prompt": "Turn this selfie into a photo a friend took from about three metres away. Show the subject from the knees up in a relaxed candid pose with no phone or outstretched arm. Keep the same location and extend the background naturally.",
     },
     "portrait": {
-        "tab": "Soft launch", "name": "Paid photographer",
+        "tab": "Soft launch", "name": "Paid photo shoot",
         "blurb": "85mm lens, zero effort",
         "prompt": "Reshoot this as a portrait from a paid professional session. The photographer stands about three metres away at eye level with an 85mm f/2 lens, framing the subject from the waist up in a vertical composition. The subject stands tall with shoulders turned slightly away, face towards the camera, both arms relaxed and a natural, confident expression. No phone, no outstretched arm and no wide-angle selfie distortion. Light the face with soft, directional late-afternoon sun and a gentle rim light on the hair. Keep the eyes sharp and the skin real, with visible pores and texture and no smoothing. Keep the same location recognisable but softly out of focus, and leave out passers-by and clutter. Finish with restrained, true-to-life magazine colour, no HDR and no heavy orange tint.",
     },
+    "ice-bath": {
+        "tab": "Soft launch", "name": "5am ice bath",
+        "blurb": "You're still asleep",
+        "prompt": """Turn this into a smug photo of the subject taking an ice bath at dawn.
+THE SUBJECT: sitting chest-deep in a round black tub full of water and ice cubes, wearing a plain black long-sleeved T-shirt and a small woolly hat, both forearms resting on the rim. They look into the camera, trying to seem calm, with a tight jaw and slightly raised shoulders that show they are freezing.
+THE SCENE: a small, ordinary back garden with a wooden fence, damp paving, a plastic chair with a folded towel, a steaming mug and a hardback book with a blank cover lying open face down. A kitchen window glows behind. Pale blue early morning light, just bright enough to see their face clearly.
+THE SHOT: vertical, from standing height about a metre and a half away, as if a tired partner was asked to take it.""" + SNAPSHOT,
+    },
+    "speaker": {
+        "tab": "Hard launch", "name": "Guest speaker",
+        "blurb": "Thanks for having me",
+        "prompt": """Turn this into a candid photo of the subject giving a talk at a small local tech meetup, taken by a volunteer photographer from the audience.
+THE SUBJECT: standing at the front of the room, slightly left of centre, visible from the knees up. They hold a black wireless handheld microphone just below their mouth in one hand and gesture loosely with the other, caught mid-sentence with lips slightly parted. They look at someone in the audience off to one side, not at the camera, thoughtful and at ease. Add a plain purple event lanyard over their own clothes. The microphone must not hide their face.
+THE ROOM: an ordinary, slightly scruffy meeting room with a plain off-white wall, a light switch, a few old pin marks and a small cluster of white balloons taped up above. Behind them a simple white folding table holds two unlabelled water bottles, an open laptop, a small black audio amplifier with loose cables and a bouquet in clear wrapping.
+THE SCREEN: a wall-mounted TV on the right, partly cut off by the edge of the picture, showing a plain white slide with the dark heading "What we learned" and three short lines below it in muted red: "Ship early", "Talk to users", "Repeat". No other text.
+THE FOREGROUND: the blurred dark shoulder of one audience member in the bottom right corner and the back of an empty black chair in the bottom left. No stage, no spotlights, no big crowd.
+THE SHOT: horizontal landscape composition, eye level, about 35mm, flat overhead office lighting with slightly warm, muted colour and a little grain. It should feel unposed and real, not like an advert.""",
+    },
+    "business-class": {
+        "tab": "Hard launch", "name": "Business class, obviously",
+        "blurb": "Working from 38,000 feet",
+        "prompt": """Turn this into a photo of the subject in a business class seat on a long-haul flight.
+THE SUBJECT: waist up in a wide, dark grey reclining seat, one arm on the armrest, glancing up from an open laptop with a relaxed half smile, as if they had not noticed the camera.
+THE SCENE: an unbranded cabin with a beige privacy divider, a small reading lamp and an oval window with cloud outside. On the side table are a glass of sparkling water, a dish of warm nuts, a folded blanket and headphones. The laptop screen faces away from the camera. Soft daylight from the window mixes with dim cabin light.
+THE SHOT: vertical, taken from the aisle by a cabin crew member who has done this many times today.""" + SNAPSHOT,
+    },
+    "marathon": {
+        "tab": "Hard launch", "name": "Just ran a marathon",
+        "blurb": "Not even sweating",
+        "prompt": """Turn this into a finish-line photo of the subject after a city marathon, looking suspiciously fresh.
+THE SUBJECT: standing from the thighs up, wearing a plain running T-shirt and running shorts, with a race bib showing only the number 4127, a crinkled silver foil blanket round their shoulders and a finisher's medal on a plain red ribbon, which they hold up to the camera. Their hair is perfect, their clothes are dry and they are completely relaxed.
+THE SCENE: a wide city street with metal crowd barriers, discarded paper cups and a plain finish arch with no text in the distance. Around them real runners are wrecked: one lies flat on the tarmac, one is bent double and one is being helped along by a volunteer. Flat, grey morning light.
+THE SHOT: vertical, taken by a friend leaning over the barrier.""" + SNAPSHOT,
+    },
     "yc-sign": {
-        "tab": "Soft launch", "name": "Got into YC",
+        "tab": "Delulu", "name": "Got into YC",
         "blurb": "Humbled and honoured",
         "prompt": """Turn this into an ordinary, forgettable iPhone snapshot of the subject at the Y Combinator office sign in California, taken by a friend on a normal weekday.
 THE SIGN: a wide, low outdoor sign. The panel is a flat white rectangle about three times as wide as it is tall, slightly weathered and semi-gloss. It is held in a silver frame of ribbed extruded aluminium, with two parallel rails along the top and two along the bottom, between two square ribbed aluminium posts. Only the panel and its frame are in the picture; the bottom edge of the photo crops just below the lower rail, so no legs, feet, ground or base are visible.
@@ -40,18 +74,8 @@ THE LIGHT: flat, ambient daylight on a mildly hazy afternoon, with low contrast,
 BLENDING, second only to keeping their true complexion: do not cut the person out of the original photo and place them on a background. Re-photograph them inside this scene, as one single exposure from one camera. Discard the original photo's lighting, sharpness and lens perspective and relight them with this scene's daylight, while keeping their identity and true complexion. The light direction, shadow softness, exposure, white balance, sharpness and image noise must match between the person, the sign and the building. Give them soft contact shadows where their hands and arms touch the rail, a faint shadow and reflection on the frame, and a little green and grey bounce light from the shrubs and concrete. Edges of hair and clothing are natural and slightly soft, with no halo, outline or crisp cutout edge.
 THE FINISH: plain and unretouched, with real skin texture, ordinary creases in clothing, faint sensor noise and mild phone JPEG compression. It should look boring and completely believable, like one of twenty near-identical photos in someone's camera roll.""",
     },
-    "speaker": {
-        "tab": "LinkedIn", "name": "Guest speaker",
-        "blurb": "Thanks for having me",
-        "prompt": """Turn this into a candid photo of the subject giving a talk at a small local tech meetup, taken by a volunteer photographer from the audience.
-THE SUBJECT: standing at the front of the room, slightly left of centre, visible from the knees up. They hold a black wireless handheld microphone just below their mouth in one hand and gesture loosely with the other, caught mid-sentence with lips slightly parted. They look at someone in the audience off to one side, not at the camera, thoughtful and at ease. Add a plain purple event lanyard over their own clothes. The microphone must not hide their face.
-THE ROOM: an ordinary, slightly scruffy meeting room with a plain off-white wall, a light switch, a few old pin marks and a small cluster of white balloons taped up above. Behind them a simple white folding table holds two unlabelled water bottles, an open laptop, a small black audio amplifier with loose cables and a bouquet in clear wrapping.
-THE SCREEN: a wall-mounted TV on the right, partly cut off by the edge of the picture, showing a plain white slide with the dark heading "What we learned" and three short lines below it in muted red: "Ship early", "Talk to users", "Repeat". No other text.
-THE FOREGROUND: the blurred dark shoulder of one audience member in the bottom right corner and the back of an empty black chair in the bottom left. No stage, no spotlights, no big crowd.
-THE SHOT: horizontal landscape composition, eye level, about 35mm, flat overhead office lighting with slightly warm, muted colour and a little grain. It should feel unposed and real, not like an advert.""",
-    },
     "award": {
-        "tab": "LinkedIn", "name": "Humbled to win this",
+        "tab": "Delulu", "name": "Humbled to win this",
         "blurb": "I don't do it for the awards",
         "prompt": """Turn this into a photo of the subject receiving a minor industry award in a hotel function room.
 THE SUBJECT: waist up, just right of centre, holding a small clear glass trophy against their chest with one hand and shaking hands with a middle-aged organiser in a grey suit with the other. They look at the camera with a modest, slightly surprised smile, as if they had not rehearsed it.
@@ -59,36 +83,12 @@ THE SCENE: a low carpeted stage with a plain dark blue curtain, a wooden lectern
 THE SHOT: horizontal, taken by a colleague from a nearby table.""" + SNAPSHOT,
     },
     "giving-back": {
-        "tab": "LinkedIn", "name": "Giving back",
+        "tab": "Delulu", "name": "Giving back",
         "blurb": "One tree, five photographers",
         "prompt": """Turn this into a photo of the subject at a corporate volunteering day, planting one very small tree for the cameras.
 THE SUBJECT: crouching beside a tiny sapling in a public park, seen from the knees up, holding a spotless, clearly unused spade. They smile warmly at the camera instead of looking at the tree. Their clothes are perfectly clean.
 THE SCENE: patchy grass, a small mound of soil and a watering can. Just behind them, five colleagues in matching plain green T-shirts all point their phones at the subject, and nobody else is planting anything. One real gardener in worn work clothes stands further back, leaning on a rake and looking tired. Flat, overcast daylight.
 THE SHOT: horizontal, from a low, crouching height about two metres away, with the ring of colleagues clearly visible.""" + SNAPSHOT,
-    },
-    "ice-bath": {
-        "tab": "Twitter", "name": "5am ice bath",
-        "blurb": "You're still asleep",
-        "prompt": """Turn this into a smug photo of the subject taking an ice bath at dawn.
-THE SUBJECT: sitting chest-deep in a round black tub full of water and ice cubes, wearing a plain black long-sleeved T-shirt and a small woolly hat, both forearms resting on the rim. They look into the camera, trying to seem calm, with a tight jaw and slightly raised shoulders that show they are freezing.
-THE SCENE: a small, ordinary back garden with a wooden fence, damp paving, a plastic chair with a folded towel, a steaming mug and a hardback book with a blank cover lying open face down. A kitchen window glows behind. Pale blue early morning light, just bright enough to see their face clearly.
-THE SHOT: vertical, from standing height about a metre and a half away, as if a tired partner was asked to take it.""" + SNAPSHOT,
-    },
-    "business-class": {
-        "tab": "Twitter", "name": "Business class, obviously",
-        "blurb": "Working from 38,000 feet",
-        "prompt": """Turn this into a photo of the subject in a business class seat on a long-haul flight.
-THE SUBJECT: waist up in a wide, dark grey reclining seat, one arm on the armrest, glancing up from an open laptop with a relaxed half smile, as if they had not noticed the camera.
-THE SCENE: an unbranded cabin with a beige privacy divider, a small reading lamp and an oval window with cloud outside. On the side table are a glass of sparkling water, a dish of warm nuts, a folded blanket and headphones. The laptop screen faces away from the camera. Soft daylight from the window mixes with dim cabin light.
-THE SHOT: vertical, taken from the aisle by a cabin crew member who has done this many times today.""" + SNAPSHOT,
-    },
-    "marathon": {
-        "tab": "Twitter", "name": "Just ran a marathon",
-        "blurb": "Not even sweating",
-        "prompt": """Turn this into a finish-line photo of the subject after a city marathon, looking suspiciously fresh.
-THE SUBJECT: standing from the thighs up, wearing a plain running T-shirt and running shorts, with a race bib showing only the number 4127, a crinkled silver foil blanket round their shoulders and a finisher's medal on a plain red ribbon, which they hold up to the camera. Their hair is perfect, their clothes are dry and they are completely relaxed.
-THE SCENE: a wide city street with metal crowd barriers, discarded paper cups and a plain finish arch with no text in the distance. Around them real runners are wrecked: one lies flat on the tarmac, one is bent double and one is being helped along by a volunteer. Flat, grey morning light.
-THE SHOT: vertical, taken by a friend leaning over the barrier.""" + SNAPSHOT,
     },
     "surprise": {
         "tab": "", "name": "Surprise me",

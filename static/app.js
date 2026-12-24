@@ -141,14 +141,17 @@ function renderPicker() {
     };
     return button;
   }));
-  $("strip").replaceChildren(...larps.filter(larp => larp.tab === tab || !larp.tab).map(larp => {
+  if (!$("strip").children.length) $("strip").replaceChildren(...larps.map(larp => {
     const tile = document.createElement("button");
-    tile.className = "tile";
+    const slot = larps.filter(other => other.tab === larp.tab).indexOf(larp) + 1;
+    tile.className = `tile ${larp.tab ? `c${slot}` : "surprise"}`;
     tile.dataset.id = larp.id;
+    tile.dataset.tab = larp.tab;
     tile.innerHTML = `<img src="icons/${larp.id}.svg" alt=""><b>${larp.name}</b>`;
     tile.onclick = () => pick(larp);
     return tile;
   }));
+  for (const tile of $("strip").children) tile.hidden = tile.dataset.tab && tile.dataset.tab !== tab;
   press(current?.id);
 }
 
