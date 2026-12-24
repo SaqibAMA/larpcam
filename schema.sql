@@ -4,8 +4,6 @@ CREATE TABLE IF NOT EXISTS users (
     source_id text NOT NULL,
     email text NOT NULL,
     name text NOT NULL,
-    first_seen timestamptz NOT NULL DEFAULT now(),
-    last_seen timestamptz NOT NULL DEFAULT now(),
     UNIQUE (source, source_id)
 );
 
@@ -28,5 +26,5 @@ WHERE e.larp IS NOT NULL
 ORDER BY e.at DESC;
 
 REVOKE ALL ON users, events, generations FROM larpcam_app;
-GRANT INSERT, DELETE, SELECT (id, source, source_id, last_seen), UPDATE (email, name, last_seen) ON users TO larpcam_app;
-GRANT INSERT ON events TO larpcam_app;
+GRANT INSERT, DELETE, SELECT (id, source, source_id), UPDATE (email, name) ON users TO larpcam_app;
+GRANT INSERT, SELECT (user_id, at) ON events TO larpcam_app;
