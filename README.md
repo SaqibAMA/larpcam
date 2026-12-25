@@ -1,6 +1,16 @@
 # LARP Cam
 
-Upload a selfie, pick a larp, look like you have a life.
+Upload a selfie, pick a larp, look like you have a life. Try it at [larpcam.saqibali.com](https://larpcam.saqibali.com).
+
+![Dropping a selfie into LARP Cam and making three larps from it](docs/demo.gif)
+
+One selfie in, three larps out:
+
+| The selfie | Someone else took this | Got into YC | Guest speaker |
+|---|---|---|---|
+| ![The original selfie](docs/selfie.jpg) | ![The same person, shot by a friend](docs/friend-shot.jpg) | ![Leaning on the Y Combinator sign](docs/yc-sign.jpg) | ![Speaking at a meetup](docs/speaker.jpg) |
+
+## Running it
 
 ```sh
 uv run --env-file .env uvicorn main:app --reload
